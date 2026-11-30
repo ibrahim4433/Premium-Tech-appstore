@@ -38,8 +38,8 @@
           "en": "Battery Guru"
         },
         "subtitle": {
-          "ar": "التقييم الأعلى في تاريخ المنصة ★ 4.9 (14 صوت)",
-          "en": "Highest-rated app in store history ★ 4.9 (14 votes)"
+          "ar": "التقييم الأعلى في تاريخ المنصة ★ 4.9 (15 صوت)",
+          "en": "Highest-rated app in store history ★ 4.9 (15 votes)"
         },
         "action": {
           "type": "open_app",
@@ -158,8 +158,8 @@
           "en": "Battery Guru"
         },
         "subtitle": {
-          "ar": "الأكثر تميزاً في تصويت المشتركين ★ 4.9 (14 صوت)",
-          "en": "Trending community drop this week ★ 4.9 (14 votes)"
+          "ar": "الأكثر تميزاً في تصويت المشتركين ★ 4.9 (15 صوت)",
+          "en": "Trending community drop this week ★ 4.9 (15 votes)"
         },
         "action": {
           "type": "open_app",
@@ -213,32 +213,12 @@
     "id": "vpn_security",
     "action": {
       "type": "open_app",
-      "appName": "Psiphon VPN",
-      "appId": "30702"
+      "appName": "MinaProNet VPN",
+      "appId": "30696"
     },
     "slides": [
       {
         "image": "assets/banners/generated/vpn_app_1.jpg",
-        "badge": {
-          "ar": "🛡️ حماية وشبكات VPN",
-          "en": "SECURITY & VPN"
-        },
-        "title": {
-          "ar": "Psiphon VPN",
-          "en": "Psiphon VPN"
-        },
-        "subtitle": {
-          "ar": "فك الحجب وتأمين التصفح بسرعة فائقة ★ 4.7 (9 صوت)",
-          "en": "Fast proxy & privacy shield ★ 4.7 (9 votes)"
-        },
-        "action": {
-          "type": "open_app",
-          "appName": "Psiphon VPN",
-          "appId": "30702"
-        }
-      },
-      {
-        "image": "assets/banners/generated/vpn_app_2.jpg",
         "badge": {
           "ar": "🛡️ حماية وشبكات VPN",
           "en": "SECURITY & VPN"
@@ -256,6 +236,26 @@
           "appName": "MinaProNet VPN",
           "appId": "30696"
         }
+      },
+      {
+        "image": "assets/banners/generated/vpn_app_2.jpg",
+        "badge": {
+          "ar": "🛡️ حماية وشبكات VPN",
+          "en": "SECURITY & VPN"
+        },
+        "title": {
+          "ar": "Psiphon VPN",
+          "en": "Psiphon VPN"
+        },
+        "subtitle": {
+          "ar": "فك الحجب وتأمين التصفح بسرعة فائقة ★ 4.6 (10 صوت)",
+          "en": "Fast proxy & privacy shield ★ 4.6 (10 votes)"
+        },
+        "action": {
+          "type": "open_app",
+          "appName": "Psiphon VPN",
+          "appId": "30702"
+        }
       }
     ]
   },
@@ -263,12 +263,32 @@
     "id": "cinema_media",
     "action": {
       "type": "open_app",
-      "appName": "iLovePDF",
-      "appId": "29535"
+      "appName": "Battery Guru",
+      "appId": "30745"
     },
     "slides": [
       {
         "image": "assets/banners/generated/media_app_1.jpg",
+        "badge": {
+          "ar": "🎬 سينما ومشاهدة وموسيقى",
+          "en": "CINEMA & MEDIA"
+        },
+        "title": {
+          "ar": "Battery Guru",
+          "en": "Battery Guru"
+        },
+        "subtitle": {
+          "ar": "مشاهدة بدون إعلانات وبأعلى جودة ★ 4.9 (15 صوت)",
+          "en": "Ad-free cinema & high-res streaming ★ 4.9 (15 votes)"
+        },
+        "action": {
+          "type": "open_app",
+          "appName": "Battery Guru",
+          "appId": "30745"
+        }
+      },
+      {
+        "image": "assets/banners/generated/media_app_2.jpg",
         "badge": {
           "ar": "🎬 سينما ومشاهدة وموسيقى",
           "en": "CINEMA & MEDIA"
@@ -285,26 +305,6 @@
           "type": "open_app",
           "appName": "iLovePDF",
           "appId": "29535"
-        }
-      },
-      {
-        "image": "assets/banners/generated/media_app_2.jpg",
-        "badge": {
-          "ar": "🎬 سينما ومشاهدة وموسيقى",
-          "en": "CINEMA & MEDIA"
-        },
-        "title": {
-          "ar": "Anime Witcher",
-          "en": "Anime Witcher"
-        },
-        "subtitle": {
-          "ar": "مشاهدة بدون إعلانات وبأعلى جودة ★ 5.0 (6 صوت)",
-          "en": "Ad-free cinema & high-res streaming ★ 5.0 (6 votes)"
-        },
-        "action": {
-          "type": "open_app",
-          "appName": ": Anime Witcher",
-          "appId": "28385"
         }
       }
     ]
