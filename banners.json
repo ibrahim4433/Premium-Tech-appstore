@@ -38,8 +38,8 @@
           "en": "Battery Guru"
         },
         "subtitle": {
-          "ar": "التقييم الأعلى في تاريخ المنصة ★ 4.9 (15 صوت)",
-          "en": "Highest-rated app in store history ★ 4.9 (15 votes)"
+          "ar": "التقييم الأعلى في تاريخ المنصة ★ 4.9 (16 صوت)",
+          "en": "Highest-rated app in store history ★ 4.9 (16 votes)"
         },
         "action": {
           "type": "open_app",
@@ -158,8 +158,8 @@
           "en": "Battery Guru"
         },
         "subtitle": {
-          "ar": "الأكثر تميزاً في تصويت المشتركين ★ 4.9 (15 صوت)",
-          "en": "Trending community drop this week ★ 4.9 (15 votes)"
+          "ar": "الأكثر تميزاً في تصويت المشتركين ★ 4.9 (16 صوت)",
+          "en": "Trending community drop this week ★ 4.9 (16 votes)"
         },
         "action": {
           "type": "open_app",
@@ -174,8 +174,8 @@
           "en": "APP OF THE WEEK"
         },
         "title": {
-          "ar": "MX Player",
-          "en": "MX Player"
+          "ar": "EgyBest VIP",
+          "en": "EgyBest VIP"
         },
         "subtitle": {
           "ar": "الأكثر تميزاً في تصويت المشتركين ★ 4.9 (8 صوت)",
@@ -183,8 +183,8 @@
         },
         "action": {
           "type": "open_app",
-          "appName": "MX Player",
-          "appId": "30528"
+          "appName": "EgyBest VIP",
+          "appId": "30559"
         }
       },
       {
@@ -213,32 +213,12 @@
     "id": "vpn_security",
     "action": {
       "type": "open_app",
-      "appName": "MinaProNet VPN",
-      "appId": "30696"
+      "appName": "Psiphon VPN",
+      "appId": "30702"
     },
     "slides": [
       {
         "image": "assets/banners/generated/vpn_app_1.jpg",
-        "badge": {
-          "ar": "🛡️ حماية وشبكات VPN",
-          "en": "SECURITY & VPN"
-        },
-        "title": {
-          "ar": "MinaProNet VPN",
-          "en": "MinaProNet VPN"
-        },
-        "subtitle": {
-          "ar": "فك الحجب وتأمين التصفح بسرعة فائقة ★ 4.7 (6 صوت)",
-          "en": "Fast proxy & privacy shield ★ 4.7 (6 votes)"
-        },
-        "action": {
-          "type": "open_app",
-          "appName": "MinaProNet VPN",
-          "appId": "30696"
-        }
-      },
-      {
-        "image": "assets/banners/generated/vpn_app_2.jpg",
         "badge": {
           "ar": "🛡️ حماية وشبكات VPN",
           "en": "SECURITY & VPN"
@@ -255,6 +235,26 @@
           "type": "open_app",
           "appName": "Psiphon VPN",
           "appId": "30702"
+        }
+      },
+      {
+        "image": "assets/banners/generated/vpn_app_2.jpg",
+        "badge": {
+          "ar": "🛡️ حماية وشبكات VPN",
+          "en": "SECURITY & VPN"
+        },
+        "title": {
+          "ar": "MinaProNet VPN",
+          "en": "MinaProNet VPN"
+        },
+        "subtitle": {
+          "ar": "فك الحجب وتأمين التصفح بسرعة فائقة ★ 4.6 (7 صوت)",
+          "en": "Fast proxy & privacy shield ★ 4.6 (7 votes)"
+        },
+        "action": {
+          "type": "open_app",
+          "appName": "MinaProNet VPN",
+          "appId": "30696"
         }
       }
     ]
@@ -278,8 +278,8 @@
           "en": "Battery Guru"
         },
         "subtitle": {
-          "ar": "مشاهدة بدون إعلانات وبأعلى جودة ★ 4.9 (15 صوت)",
-          "en": "Ad-free cinema & high-res streaming ★ 4.9 (15 votes)"
+          "ar": "مشاهدة بدون إعلانات وبأعلى جودة ★ 4.9 (16 صوت)",
+          "en": "Ad-free cinema & high-res streaming ★ 4.9 (16 votes)"
         },
         "action": {
           "type": "open_app",
