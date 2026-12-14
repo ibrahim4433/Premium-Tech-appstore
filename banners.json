@@ -34,6 +34,26 @@
           "en": "ALL-TIME APP #2"
         },
         "title": {
+          "ar": "Oxford Dictionary & Thesaurus",
+          "en": "Oxford Dictionary & Thesaurus"
+        },
+        "subtitle": {
+          "ar": "التقييم الأعلى في تاريخ المنصة ★ 5.0 (14 صوت)",
+          "en": "Highest-rated app in store history ★ 5.0 (14 votes)"
+        },
+        "action": {
+          "type": "open_app",
+          "appName": "Oxford Dictionary & Thesaurus",
+          "appId": "30774"
+        }
+      },
+      {
+        "image": "assets/banners/generated/alltime_app_3.jpg",
+        "badge": {
+          "ar": "🏆 أسطورة التطبيقات #3",
+          "en": "ALL-TIME APP #3"
+        },
+        "title": {
           "ar": "Battery Guru",
           "en": "Battery Guru"
         },
@@ -46,26 +66,6 @@
           "appName": "Battery Guru",
           "appId": "30745"
         }
-      },
-      {
-        "image": "assets/banners/generated/alltime_app_3.jpg",
-        "badge": {
-          "ar": "🏆 أسطورة التطبيقات #3",
-          "en": "ALL-TIME APP #3"
-        },
-        "title": {
-          "ar": "GitHub",
-          "en": "GitHub"
-        },
-        "subtitle": {
-          "ar": "التقييم الأعلى في تاريخ المنصة ★ 4.9 (14 صوت)",
-          "en": "Highest-rated app in store history ★ 4.9 (14 votes)"
-        },
-        "action": {
-          "type": "open_app",
-          "appName": ": GitHub",
-          "appId": "20173"
-        }
       }
     ]
   },
@@ -73,8 +73,8 @@
     "id": "hall_of_fame_games",
     "action": {
       "type": "open_app",
-      "appName": "Video Game",
-      "appId": "29721"
+      "appName": "ممتعة ومليئة بالتحديات، اختبر قدرات الجني واستمتع بالتخمين",
+      "appId": "30799"
     },
     "slides": [
       {
@@ -82,6 +82,26 @@
         "badge": {
           "ar": "🎮 صدارة الألعاب #1",
           "en": "TOP RATED GAME #1"
+        },
+        "title": {
+          "ar": "ممتعة ومليئة بالتحديات، اختبر قدرات الجني واستمتع بالتخمين",
+          "en": "ممتعة ومليئة بالتحديات، اختبر قدرات الجني واستمتع بالتخمين"
+        },
+        "subtitle": {
+          "ar": "تجربة ألعاب أسطورية بتقييم ★ 4.9 (7 صوت)",
+          "en": "Undisputed peak gaming score ★ 4.9 (7 votes)"
+        },
+        "action": {
+          "type": "open_app",
+          "appName": "ممتعة ومليئة بالتحديات، اختبر قدرات الجني واستمتع بالتخمين",
+          "appId": "30799"
+        }
+      },
+      {
+        "image": "assets/banners/generated/alltime_game_2.jpg",
+        "badge": {
+          "ar": "🎮 صدارة الألعاب #2",
+          "en": "TOP RATED GAME #2"
         },
         "title": {
           "ar": "Video Game",
@@ -98,10 +118,10 @@
         }
       },
       {
-        "image": "assets/banners/generated/alltime_game_2.jpg",
+        "image": "assets/banners/generated/alltime_game_3.jpg",
         "badge": {
-          "ar": "🎮 صدارة الألعاب #2",
-          "en": "TOP RATED GAME #2"
+          "ar": "🎮 صدارة الألعاب #3",
+          "en": "TOP RATED GAME #3"
         },
         "title": {
           "ar": "Gamedeck",
@@ -116,26 +136,6 @@
           "appName": "Gamedeck",
           "appId": "29839"
         }
-      },
-      {
-        "image": "assets/banners/generated/alltime_game_3.jpg",
-        "badge": {
-          "ar": "🎮 صدارة الألعاب #3",
-          "en": "TOP RATED GAME #3"
-        },
-        "title": {
-          "ar": "Driving School Simulator : EVO",
-          "en": "Driving School Simulator : EVO"
-        },
-        "subtitle": {
-          "ar": "تجربة ألعاب أسطورية بتقييم ★ 4.3 (24 صوت)",
-          "en": "Undisputed peak gaming score ★ 4.3 (24 votes)"
-        },
-        "action": {
-          "type": "open_app",
-          "appName": "Driving School Simulator : EVO",
-          "appId": "12525"
-        }
       }
     ]
   },
@@ -143,8 +143,8 @@
     "id": "weekly_spotlight",
     "action": {
       "type": "open_app",
-      "appName": "Battery Guru",
-      "appId": "30745"
+      "appName": "Oxford Dictionary & Thesaurus",
+      "appId": "30774"
     },
     "slides": [
       {
@@ -154,17 +154,17 @@
           "en": "APP OF THE WEEK"
         },
         "title": {
-          "ar": "Battery Guru",
-          "en": "Battery Guru"
+          "ar": "Oxford Dictionary & Thesaurus",
+          "en": "Oxford Dictionary & Thesaurus"
         },
         "subtitle": {
-          "ar": "الأكثر تميزاً في تصويت المشتركين ★ 4.9 (16 صوت)",
-          "en": "Trending community drop this week ★ 4.9 (16 votes)"
+          "ar": "الأكثر تميزاً في تصويت المشتركين ★ 5.0 (14 صوت)",
+          "en": "Trending community drop this week ★ 5.0 (14 votes)"
         },
         "action": {
           "type": "open_app",
-          "appName": "Battery Guru",
-          "appId": "30745"
+          "appName": "Oxford Dictionary & Thesaurus",
+          "appId": "30774"
         }
       },
       {
@@ -174,17 +174,17 @@
           "en": "APP OF THE WEEK"
         },
         "title": {
-          "ar": "EgyBest VIP",
-          "en": "EgyBest VIP"
+          "ar": "Blazify",
+          "en": "Blazify"
         },
         "subtitle": {
-          "ar": "الأكثر تميزاً في تصويت المشتركين ★ 4.9 (8 صوت)",
-          "en": "Trending community drop this week ★ 4.9 (8 votes)"
+          "ar": "الأكثر تميزاً في تصويت المشتركين ★ 5.0 (8 صوت)",
+          "en": "Trending community drop this week ★ 5.0 (8 votes)"
         },
         "action": {
           "type": "open_app",
-          "appName": "EgyBest VIP",
-          "appId": "30559"
+          "appName": "Blazify",
+          "appId": "30790"
         }
       },
       {
@@ -194,17 +194,17 @@
           "en": "GAME OF THE WEEK"
         },
         "title": {
-          "ar": "Video Game",
-          "en": "Video Game"
+          "ar": "ممتعة ومليئة بالتحديات، اختبر قدرات الجني واستمتع بالتخمين",
+          "en": "ممتعة ومليئة بالتحديات، اختبر قدرات الجني واستمتع بالتخمين"
         },
         "subtitle": {
-          "ar": "أقوى لعبة أضيفت حديثاً بتقييم ★ 4.7 (3 صوت)",
-          "en": "Fresh game drop with top rating ★ 4.7 (3 votes)"
+          "ar": "أقوى لعبة أضيفت حديثاً بتقييم ★ 4.9 (7 صوت)",
+          "en": "Fresh game drop with top rating ★ 4.9 (7 votes)"
         },
         "action": {
           "type": "open_app",
-          "appName": "Video Game",
-          "appId": "29721"
+          "appName": "ممتعة ومليئة بالتحديات، اختبر قدرات الجني واستمتع بالتخمين",
+          "appId": "30799"
         }
       }
     ]
@@ -244,17 +244,17 @@
           "en": "SECURITY & VPN"
         },
         "title": {
-          "ar": "MinaProNet VPN",
-          "en": "MinaProNet VPN"
+          "ar": "Bee Plus V2ray",
+          "en": "Bee Plus V2ray"
         },
         "subtitle": {
-          "ar": "فك الحجب وتأمين التصفح بسرعة فائقة ★ 4.6 (7 صوت)",
-          "en": "Fast proxy & privacy shield ★ 4.6 (7 votes)"
+          "ar": "فك الحجب وتأمين التصفح بسرعة فائقة ★ 4.6 (8 صوت)",
+          "en": "Fast proxy & privacy shield ★ 4.6 (8 votes)"
         },
         "action": {
           "type": "open_app",
-          "appName": "MinaProNet VPN",
-          "appId": "30696"
+          "appName": "Bee Plus V2ray",
+          "appId": "30489"
         }
       }
     ]
@@ -263,12 +263,32 @@
     "id": "cinema_media",
     "action": {
       "type": "open_app",
-      "appName": "Battery Guru",
-      "appId": "30745"
+      "appName": "Blazify",
+      "appId": "30790"
     },
     "slides": [
       {
         "image": "assets/banners/generated/media_app_1.jpg",
+        "badge": {
+          "ar": "🎬 سينما ومشاهدة وموسيقى",
+          "en": "CINEMA & MEDIA"
+        },
+        "title": {
+          "ar": "Blazify",
+          "en": "Blazify"
+        },
+        "subtitle": {
+          "ar": "مشاهدة بدون إعلانات وبأعلى جودة ★ 5.0 (8 صوت)",
+          "en": "Ad-free cinema & high-res streaming ★ 5.0 (8 votes)"
+        },
+        "action": {
+          "type": "open_app",
+          "appName": "Blazify",
+          "appId": "30790"
+        }
+      },
+      {
+        "image": "assets/banners/generated/media_app_2.jpg",
         "badge": {
           "ar": "🎬 سينما ومشاهدة وموسيقى",
           "en": "CINEMA & MEDIA"
@@ -285,26 +305,6 @@
           "type": "open_app",
           "appName": "Battery Guru",
           "appId": "30745"
-        }
-      },
-      {
-        "image": "assets/banners/generated/media_app_2.jpg",
-        "badge": {
-          "ar": "🎬 سينما ومشاهدة وموسيقى",
-          "en": "CINEMA & MEDIA"
-        },
-        "title": {
-          "ar": "iLovePDF",
-          "en": "iLovePDF"
-        },
-        "subtitle": {
-          "ar": "مشاهدة بدون إعلانات وبأعلى جودة ★ 5.0 (6 صوت)",
-          "en": "Ad-free cinema & high-res streaming ★ 5.0 (6 votes)"
-        },
-        "action": {
-          "type": "open_app",
-          "appName": "iLovePDF",
-          "appId": "29535"
         }
       }
     ]
