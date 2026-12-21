@@ -38,8 +38,8 @@
           "en": "Oxford Dictionary & Thesaurus"
         },
         "subtitle": {
-          "ar": "التقييم الأعلى في تاريخ المنصة ★ 5.0 (14 صوت)",
-          "en": "Highest-rated app in store history ★ 5.0 (14 votes)"
+          "ar": "التقييم الأعلى في تاريخ المنصة ★ 5.0 (15 صوت)",
+          "en": "Highest-rated app in store history ★ 5.0 (15 votes)"
         },
         "action": {
           "type": "open_app",
@@ -88,8 +88,8 @@
           "en": "ممتعة ومليئة بالتحديات، اختبر قدرات الجني واستمتع بالتخمين"
         },
         "subtitle": {
-          "ar": "تجربة ألعاب أسطورية بتقييم ★ 4.9 (7 صوت)",
-          "en": "Undisputed peak gaming score ★ 4.9 (7 votes)"
+          "ar": "تجربة ألعاب أسطورية بتقييم ★ 4.8 (8 صوت)",
+          "en": "Undisputed peak gaming score ★ 4.8 (8 votes)"
         },
         "action": {
           "type": "open_app",
@@ -143,8 +143,8 @@
     "id": "weekly_spotlight",
     "action": {
       "type": "open_app",
-      "appName": "Oxford Dictionary & Thesaurus",
-      "appId": "30774"
+      "appName": "iStoria",
+      "appId": "30841"
     },
     "slides": [
       {
@@ -154,17 +154,17 @@
           "en": "APP OF THE WEEK"
         },
         "title": {
-          "ar": "Oxford Dictionary & Thesaurus",
-          "en": "Oxford Dictionary & Thesaurus"
+          "ar": "iStoria",
+          "en": "iStoria"
         },
         "subtitle": {
-          "ar": "الأكثر تميزاً في تصويت المشتركين ★ 5.0 (14 صوت)",
-          "en": "Trending community drop this week ★ 5.0 (14 votes)"
+          "ar": "الأكثر تميزاً في تصويت المشتركين ★ 5.0 (1 صوت)",
+          "en": "Trending community drop this week ★ 5.0 (1 votes)"
         },
         "action": {
           "type": "open_app",
-          "appName": "Oxford Dictionary & Thesaurus",
-          "appId": "30774"
+          "appName": "iStoria",
+          "appId": "30841"
         }
       },
       {
@@ -174,17 +174,17 @@
           "en": "APP OF THE WEEK"
         },
         "title": {
-          "ar": "Blazify",
-          "en": "Blazify"
+          "ar": "Alarmy",
+          "en": "Alarmy"
         },
         "subtitle": {
-          "ar": "الأكثر تميزاً في تصويت المشتركين ★ 5.0 (8 صوت)",
-          "en": "Trending community drop this week ★ 5.0 (8 votes)"
+          "ar": "الأكثر تميزاً في تصويت المشتركين ★ 5.0 (1 صوت)",
+          "en": "Trending community drop this week ★ 5.0 (1 votes)"
         },
         "action": {
           "type": "open_app",
-          "appName": "Blazify",
-          "appId": "30790"
+          "appName": "Alarmy",
+          "appId": "30834"
         }
       },
       {
@@ -198,8 +198,8 @@
           "en": "ممتعة ومليئة بالتحديات، اختبر قدرات الجني واستمتع بالتخمين"
         },
         "subtitle": {
-          "ar": "أقوى لعبة أضيفت حديثاً بتقييم ★ 4.9 (7 صوت)",
-          "en": "Fresh game drop with top rating ★ 4.9 (7 votes)"
+          "ar": "أقوى لعبة أضيفت حديثاً بتقييم ★ 4.8 (8 صوت)",
+          "en": "Fresh game drop with top rating ★ 4.8 (8 votes)"
         },
         "action": {
           "type": "open_app",
@@ -244,17 +244,17 @@
           "en": "SECURITY & VPN"
         },
         "title": {
-          "ar": "Bee Plus V2ray",
-          "en": "Bee Plus V2ray"
+          "ar": "MinaProNet VPN",
+          "en": "MinaProNet VPN"
         },
         "subtitle": {
-          "ar": "فك الحجب وتأمين التصفح بسرعة فائقة ★ 4.6 (8 صوت)",
-          "en": "Fast proxy & privacy shield ★ 4.6 (8 votes)"
+          "ar": "فك الحجب وتأمين التصفح بسرعة فائقة ★ 4.6 (9 صوت)",
+          "en": "Fast proxy & privacy shield ★ 4.6 (9 votes)"
         },
         "action": {
           "type": "open_app",
-          "appName": "Bee Plus V2ray",
-          "appId": "30489"
+          "appName": "MinaProNet VPN",
+          "appId": "30696"
         }
       }
     ]
@@ -263,32 +263,12 @@
     "id": "cinema_media",
     "action": {
       "type": "open_app",
-      "appName": "Blazify",
-      "appId": "30790"
+      "appName": "Battery Guru",
+      "appId": "30745"
     },
     "slides": [
       {
         "image": "assets/banners/generated/media_app_1.jpg",
-        "badge": {
-          "ar": "🎬 سينما ومشاهدة وموسيقى",
-          "en": "CINEMA & MEDIA"
-        },
-        "title": {
-          "ar": "Blazify",
-          "en": "Blazify"
-        },
-        "subtitle": {
-          "ar": "مشاهدة بدون إعلانات وبأعلى جودة ★ 5.0 (8 صوت)",
-          "en": "Ad-free cinema & high-res streaming ★ 5.0 (8 votes)"
-        },
-        "action": {
-          "type": "open_app",
-          "appName": "Blazify",
-          "appId": "30790"
-        }
-      },
-      {
-        "image": "assets/banners/generated/media_app_2.jpg",
         "badge": {
           "ar": "🎬 سينما ومشاهدة وموسيقى",
           "en": "CINEMA & MEDIA"
@@ -305,6 +285,26 @@
           "type": "open_app",
           "appName": "Battery Guru",
           "appId": "30745"
+        }
+      },
+      {
+        "image": "assets/banners/generated/media_app_2.jpg",
+        "badge": {
+          "ar": "🎬 سينما ومشاهدة وموسيقى",
+          "en": "CINEMA & MEDIA"
+        },
+        "title": {
+          "ar": "iLovePDF",
+          "en": "iLovePDF"
+        },
+        "subtitle": {
+          "ar": "مشاهدة بدون إعلانات وبأعلى جودة ★ 5.0 (6 صوت)",
+          "en": "Ad-free cinema & high-res streaming ★ 5.0 (6 votes)"
+        },
+        "action": {
+          "type": "open_app",
+          "appName": "iLovePDF",
+          "appId": "29535"
         }
       }
     ]
