@@ -143,8 +143,8 @@
     "id": "weekly_spotlight",
     "action": {
       "type": "open_app",
-      "appName": "iStoria",
-      "appId": "30841"
+      "appName": "Alarmy",
+      "appId": "30834"
     },
     "slides": [
       {
@@ -154,17 +154,17 @@
           "en": "APP OF THE WEEK"
         },
         "title": {
-          "ar": "iStoria",
-          "en": "iStoria"
+          "ar": "Alarmy",
+          "en": "Alarmy"
         },
         "subtitle": {
-          "ar": "الأكثر تميزاً في تصويت المشتركين ★ 5.0 (1 صوت)",
-          "en": "Trending community drop this week ★ 5.0 (1 votes)"
+          "ar": "الأكثر تميزاً في تصويت المشتركين ★ 4.7 (6 صوت)",
+          "en": "Trending community drop this week ★ 4.7 (6 votes)"
         },
         "action": {
           "type": "open_app",
-          "appName": "iStoria",
-          "appId": "30841"
+          "appName": "Alarmy",
+          "appId": "30834"
         }
       },
       {
@@ -174,17 +174,17 @@
           "en": "APP OF THE WEEK"
         },
         "title": {
-          "ar": "Alarmy",
-          "en": "Alarmy"
+          "ar": "Picsart",
+          "en": "Picsart"
         },
         "subtitle": {
-          "ar": "الأكثر تميزاً في تصويت المشتركين ★ 5.0 (1 صوت)",
-          "en": "Trending community drop this week ★ 5.0 (1 votes)"
+          "ar": "الأكثر تميزاً في تصويت المشتركين ★ 4.6 (9 صوت)",
+          "en": "Trending community drop this week ★ 4.6 (9 votes)"
         },
         "action": {
           "type": "open_app",
-          "appName": "Alarmy",
-          "appId": "30834"
+          "appName": "Picsart",
+          "appId": "30831"
         }
       },
       {
