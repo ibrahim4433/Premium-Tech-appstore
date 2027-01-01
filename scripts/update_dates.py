@@ -1,10 +1,16 @@
 import json
+import os
+import sys
 import asyncio
 from telethon import TelegramClient
 
-API_ID = 0  # redacted
-API_HASH = 'REDACTED_API_HASH'
-CHANNEL_INVITE = 'https://t.me/+ij7-LS669ahhMDFk'
+SCRIPTS_DIR = os.path.dirname(os.path.abspath(__file__))
+if SCRIPTS_DIR not in sys.path:
+    sys.path.insert(0, SCRIPTS_DIR)
+
+from sanitizer import get_telegram_api_credentials
+
+CHANNEL_INVITE = os.environ.get('TELEGRAM_CHANNEL_INVITE', 'https://t.me/+ij7-LS669ahhMDFk')
 APPS_FILE = 'apps.json'
 
 async def main():
@@ -20,8 +26,9 @@ async def main():
     apps_by_name = {app['name'].strip().lower(): app for app in apps if 'name' in app}
     print(f"Loaded {len(apps_by_name)} apps to update.")
 
+    api_id, api_hash = get_telegram_api_credentials()
     print("Logging into Telegram via MTProto as a User...")
-    client = TelegramClient('user_session', API_ID, API_HASH)
+    client = TelegramClient('user_session', api_id, api_hash)
     await client.start()
     
     print(f"Resolving channel: {CHANNEL_INVITE} ...")

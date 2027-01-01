@@ -1,12 +1,37 @@
 import os
+import sys
 import json
 import requests
 import re
+
+SCRIPTS_DIR = os.path.dirname(os.path.abspath(__file__))
+if SCRIPTS_DIR not in sys.path:
+    sys.path.insert(0, SCRIPTS_DIR)
+
+from sanitizer import escape_seo_field, redact_credentials, sanitize_text
 
 BOT_TOKEN = os.environ.get('TELEGRAM_BOT_TOKEN')
 APPS_FILE = 'apps.json'
 OFFSET_FILE = 'offset.txt'
 PENDING_FILE = 'pending_app.json'
+DEFAULT_CHANNEL_ID = '-1001423595432'
+DEFAULT_GROUP_ID = '-1002471318704'
+
+
+def get_allowed_channel_ids():
+    raw = os.environ.get('TELEGRAM_CHANNEL_ID', DEFAULT_CHANNEL_ID)
+    return {cid.strip() for cid in raw.split(',') if cid.strip()}
+
+
+def get_allowed_group_ids():
+    raw = os.environ.get('TELEGRAM_GROUP_ID', DEFAULT_GROUP_ID)
+    return {gid.strip() for gid in raw.split(',') if gid.strip()}
+
+
+def get_allowed_admin_user_ids():
+    """Fail-closed DM allowlist: private DMs are rejected unless explicit user IDs are configured."""
+    raw = os.environ.get('TELEGRAM_ADMIN_USER_IDS', '')
+    return {uid.strip() for uid in raw.split(',') if uid.strip()}
 
 def get_offset():
     if os.path.exists(OFFSET_FILE):
@@ -44,38 +69,39 @@ def save_apps(apps):
 
 def update_seo_html(apps):
     import datetime
-    
+
     # Update index.html
     html_file = 'index.html'
     if os.path.exists(html_file):
         with open(html_file, 'r', encoding='utf-8') as f:
             html_content = f.read()
-            
+
         seo_html = "<!-- SEO_APPS_START -->\n"
         for app in apps:
-            name = app.get('name', 'Unknown')
-            desc = app.get('description', '').replace('\n', ' ')
-            # Truncate description to prevent huge file size
-            desc = (desc[:150] + '...') if len(desc) > 150 else desc
+            name = escape_seo_field(app.get('name', 'Unknown'), max_len=200)
+            desc = escape_seo_field(redact_credentials(app.get('description', '')), max_len=150)
             seo_html += f"            <article><h3>{name}</h3><p>{desc}</p></article>\n"
         seo_html += "            <!-- SEO_APPS_END -->"
-        
-        import re
-        new_html = re.sub(r'<!-- SEO_APPS_START -->.*?<!-- SEO_APPS_END -->', seo_html, html_content, flags=re.DOTALL)
-        
+
+        new_html = re.sub(
+            r'<!-- SEO_APPS_START -->.*?<!-- SEO_APPS_END -->',
+            lambda _: seo_html,
+            html_content,
+            flags=re.DOTALL,
+        )
+
         with open(html_file, 'w', encoding='utf-8') as f:
             f.write(new_html)
-            
+
     # Update sitemap.xml date
     sitemap_file = 'sitemap.xml'
     if os.path.exists(sitemap_file):
         with open(sitemap_file, 'r', encoding='utf-8') as f:
             sitemap_content = f.read()
-            
+
         today = datetime.datetime.now().strftime("%Y-%m-%d")
-        import re
         new_sitemap = re.sub(r'<lastmod>.*?</lastmod>', f'<lastmod>{today}T00:00:00+00:00</lastmod>', sitemap_content)
-        
+
         with open(sitemap_file, 'w', encoding='utf-8') as f:
             f.write(new_sitemap)
 
@@ -137,33 +163,80 @@ def extract_text_info(text):
             if not line_stripped.startswith('#'):
                 desc_lines.append(line_stripped)
             
-    app_data['description'] = '\n'.join(desc_lines).strip()
+    app_data['name'] = sanitize_text(app_data['name'], max_len=200)
+    app_data['version'] = sanitize_text(app_data['version'], max_len=64)
+    app_data['description'] = redact_credentials('\n'.join(desc_lines).strip())
     return app_data
 
-GROUP_CHAT_ID = os.environ.get('TELEGRAM_GROUP_ID', '-1002471318704')
 ADMIN_CACHE = {}
 
-def is_admin_sender(message):
-    chat = message.get('chat', {})
+
+def is_authorized_app_post(update, message):
+    """
+    Allow app metadata/APK ingestion ONLY from:
+      1. Allowlisted channel posts (channel_post / edited_channel_post), OR
+      2. Private DM forwards from explicitly allowlisted TELEGRAM_ADMIN_USER_IDS.
+    All other chats and senders are rejected (fail-closed).
+    """
+    allowed_channels = get_allowed_channel_ids()
+    chat = message.get('chat', {}) or {}
     chat_id = str(chat.get('id', ''))
-    
-    # 1. Anonymous admin posting as the group
-    sender_chat = message.get('sender_chat', {})
+    chat_type = chat.get('type', '')
+
+    # 1. Official channel post (only channel admins can post channel_post)
+    if 'channel_post' in update or 'edited_channel_post' in update:
+        return chat_id in allowed_channels
+
+    # 2. Optional admin DM forwarding workflow (auto_forwarder.py)
+    if chat_type == 'private':
+        allowed_admins = get_allowed_admin_user_ids()
+        from_user = message.get('from', {}) or {}
+        sender_id = str(from_user.get('id', ''))
+        if not sender_id or sender_id not in allowed_admins:
+            return False
+
+        # If message is forwarded from a chat, verify it originated from an allowlisted channel
+        fwd_chat = message.get('forward_from_chat')
+        if not fwd_chat and isinstance(message.get('forward_origin'), dict):
+            fwd_chat = message['forward_origin'].get('chat')
+        if fwd_chat:
+            return str(fwd_chat.get('id', '')) in allowed_channels
+        return True
+
+    return False
+
+
+def is_admin_sender(message):
+    """
+    Verify sender is an admin inside an allowlisted linked discussion group.
+    Never trusts anonymous admin markers from non-allowlisted chats.
+    """
+    allowed_groups = get_allowed_group_ids()
+    allowed_channels = get_allowed_channel_ids()
+    chat = message.get('chat', {}) or {}
+    chat_id = str(chat.get('id', ''))
+
+    if chat_id not in allowed_groups:
+        return False
+
+    # 1. Anonymous admin posting as the allowlisted group (or linked allowlisted channel)
+    sender_chat = message.get('sender_chat', {}) or {}
     if sender_chat:
         sender_chat_id = str(sender_chat.get('id', ''))
-        if sender_chat_id == chat_id or sender_chat_id == str(GROUP_CHAT_ID):
+        if sender_chat_id == chat_id or sender_chat_id in allowed_channels:
             return True
 
-    # 2. Telegram GroupAnonymousBot
-    from_user = message.get('from', {})
+    # 2. Telegram GroupAnonymousBot inside the allowlisted group
+    from_user = message.get('from', {}) or {}
     if from_user.get('username') == 'GroupAnonymousBot' or from_user.get('id') == 1087968824:
         return True
 
-    # 3. Check admin status for normal user accounts in group
+    # 3. Check admin status for normal user accounts in the allowlisted group
     user_id = from_user.get('id')
     if user_id:
-        if user_id in ADMIN_CACHE:
-            return ADMIN_CACHE[user_id]
+        cache_key = (chat_id, user_id)
+        if cache_key in ADMIN_CACHE:
+            return ADMIN_CACHE[cache_key]
         if BOT_TOKEN and chat_id:
             try:
                 res = requests.get(
@@ -172,9 +245,9 @@ def is_admin_sender(message):
                     timeout=5
                 ).json()
                 if res.get('ok') and res.get('result', {}).get('status') in ['creator', 'administrator']:
-                    ADMIN_CACHE[user_id] = True
+                    ADMIN_CACHE[cache_key] = True
                     return True
-                ADMIN_CACHE[user_id] = False
+                ADMIN_CACHE[cache_key] = False
             except Exception:
                 pass
     return False
@@ -286,9 +359,19 @@ def main():
             if not message:
                 continue
                 
-            # Check for Message 1: Photo + Caption (App Info Post from Channel)
+            # Check for Message 1: Photo + Caption (App Info Post from Authorized Channel / Admin Forwarder)
             text = message.get('caption', message.get('text', ''))
             if 'photo' in message and ('🧩 تطبيق' in text or '🎮 لعبة' in text):
+                if not is_authorized_app_post(update, message):
+                    chat_info = message.get('chat', {}) or {}
+                    from_info = message.get('from', {}) or {}
+                    print(
+                        f"[SECURITY] Rejected unauthorized app info update {update_id} "
+                        f"from chat_id={chat_info.get('id')} type={chat_info.get('type')} "
+                        f"user_id={from_info.get('id')}"
+                    )
+                    continue
+
                 extracted_info = extract_text_info(text)
                 
                 photo_array = message['photo']
@@ -313,27 +396,43 @@ def main():
                     save_pending(current_app)
                     print(f"Found info for: {current_app['name']}, waiting for APK...")
                 
-            # Check for Message 2: Document (APK file from Channel)
+            # Check for Message 2: Document (APK file from Authorized Channel / Admin Forwarder)
             elif 'document' in message and not (message.get('reply_to_message') and message['document'].get('mime_type', '').startswith('image/')):
+                if not is_authorized_app_post(update, message):
+                    chat_info = message.get('chat', {}) or {}
+                    from_info = message.get('from', {}) or {}
+                    print(
+                        f"[SECURITY] Rejected unauthorized document update {update_id} "
+                        f"from chat_id={chat_info.get('id')} type={chat_info.get('type')} "
+                        f"user_id={from_info.get('id')}"
+                    )
+                    continue
+
                 if is_edit:
                     # Update existing APK if the file was replaced
                     app_to_update = next((a for a in apps if a.get('id') == str(message['message_id'])), None)
                     if app_to_update:
                         app_to_update['file_id'] = message['document']['file_id']
-                        app_to_update['file_name'] = message['document'].get('file_name', 'Download.apk')
+                        app_to_update['file_name'] = sanitize_text(message['document'].get('file_name', 'Download.apk'), max_len=200)
                         app_to_update['size'] = message['document'].get('file_size', 0)
                         added_count += 1
                         print(f"Updated APK file for existing app: {app_to_update['name']}")
                 elif current_app and 'name' in current_app:
                     current_app['file_id'] = message['document']['file_id']
-                    current_app['file_name'] = message['document'].get('file_name', 'Download.apk')
+                    current_app['file_name'] = sanitize_text(message['document'].get('file_name', 'Download.apk'), max_len=200)
                     current_app['size'] = message['document'].get('file_size', 0)
                     
                     orig_id = message.get('forward_from_message_id')
+                    if not orig_id and isinstance(message.get('forward_origin'), dict):
+                        orig_id = message['forward_origin'].get('message_id')
                     current_app['id'] = str(orig_id) if orig_id else str(message['message_id'])
                     
                     orig_chat = message.get('forward_from_chat')
-                    current_app['chat_id'] = str(orig_chat['id']) if orig_chat else str(message['chat']['id'])
+                    if not orig_chat and isinstance(message.get('forward_origin'), dict):
+                        orig_chat = message['forward_origin'].get('chat')
+                    candidate_chat_id = str(orig_chat['id']) if orig_chat else str(message['chat']['id'])
+                    allowed_channels = get_allowed_channel_ids()
+                    current_app['chat_id'] = candidate_chat_id if candidate_chat_id in allowed_channels else DEFAULT_CHANNEL_ID
                     
                     current_app['date'] = message.get('forward_date', message.get('date', 0))
                     

@@ -4,6 +4,7 @@ import sys
 import time
 import math
 import random
+import urllib.parse
 import urllib.request
 from io import BytesIO
 from PIL import Image, ImageDraw, ImageFilter, ImageOps, ImageEnhance
@@ -48,9 +49,17 @@ def load_or_download_image(img_ref, timeout=12):
     if isinstance(img_ref, str) and (img_ref.startswith("http://") or img_ref.startswith("https://")):
         url = img_ref
     else:
-        url = f"{WORKER_URL}/?id={img_ref}&action=image"
+        url = f"{WORKER_URL}/?id={urllib.parse.quote(str(img_ref), safe='')}&action=image"
 
-    req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0"})
+    headers = {
+        "User-Agent": "Mozilla/5.0",
+        "Referer": "https://www.premiumtechs.linkpc.net/",
+    }
+    internal_key = os.environ.get("WORKER_INTERNAL_KEY", "").strip()
+    if internal_key:
+        headers["X-Internal-Key"] = internal_key
+
+    req = urllib.request.Request(url, headers=headers)
     try:
         with urllib.request.urlopen(req, timeout=timeout) as resp:
             data = resp.read()

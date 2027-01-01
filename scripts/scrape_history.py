@@ -1,4 +1,5 @@
 import os
+import sys
 import json
 import re
 import asyncio
@@ -9,10 +10,14 @@ from telethon.tl.types import MessageMediaDocument, MessageMediaPhoto
 from telethon import utils
 from telethon.errors.rpcerrorlist import BotMethodInvalidError
 
-API_ID = 0  # redacted
-API_HASH = 'REDACTED_API_HASH'
+SCRIPTS_DIR = os.path.dirname(os.path.abspath(__file__))
+if SCRIPTS_DIR not in sys.path:
+    sys.path.insert(0, SCRIPTS_DIR)
+
+from sanitizer import get_telegram_api_credentials, redact_credentials, sanitize_text
+
 BOT_TOKEN = os.environ.get('TELEGRAM_BOT_TOKEN')
-CHANNEL_USERNAME = -1001423595432
+CHANNEL_USERNAME = int(os.environ.get('TELEGRAM_CHANNEL_ID', '-1001423595432'))
 APPS_FILE = 'apps.json'
 
 def extract_text_info(text):
@@ -53,7 +58,9 @@ def extract_text_info(text):
             if not line_stripped.startswith('#'):
                 desc_lines.append(line_stripped)
             
-    app_data['description'] = '\n'.join(desc_lines).strip()
+    app_data['name'] = sanitize_text(app_data['name'], max_len=200)
+    app_data['version'] = sanitize_text(app_data['version'], max_len=64)
+    app_data['description'] = redact_credentials('\n'.join(desc_lines).strip())
     return app_data
 
 
@@ -84,6 +91,8 @@ def scrape_from_bot_updates():
             message = update.get('channel_post') or update.get('edited_channel_post')
             if not message:
                 continue
+            if str((message.get('chat') or {}).get('id', '')) != str(CHANNEL_USERNAME):
+                continue
 
             if 'photo' in message and ('caption' in message or 'text' in message):
                 text = message.get('caption', message.get('text', ''))
@@ -108,10 +117,11 @@ def scrape_from_bot_updates():
     return apps
 
 async def main():
+    api_id, api_hash = get_telegram_api_credentials()
     # No bot token needed for User MTProto
 
     print("Logging into Telegram via MTProto as a User...")
-    client = TelegramClient('user_session', API_ID, API_HASH)
+    client = TelegramClient('user_session', api_id, api_hash)
     
     # We remove the bot_token parameter so it prompts the user for their phone number in the terminal
     await client.start()

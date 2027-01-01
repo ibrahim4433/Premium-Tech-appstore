@@ -1,8 +1,9 @@
-const CACHE_NAME = 'premium-techs-cache-v21';
+const CACHE_NAME = 'premium-techs-cache-v22';
 const ASSETS_TO_CACHE = [
   './',
   './index.html',
   './css/style.css',
+  './js/pwa-init.js',
   './js/app.js',
   './manifest.json',
   './favicon.ico',
@@ -42,11 +43,12 @@ self.addEventListener('fetch', (event) => {
   if (event.request.method !== 'GET') return;
 
   const url = new URL(event.request.url);
-  // Bypass cache for file downloads and external streams
-  if (url.searchParams.get('action') === 'download' || 
-      url.pathname.endsWith('.apk') || 
-      url.hostname.includes('telegram') || 
-      url.hostname.includes('t.me')) {
+  // Only cache same-origin static/data requests; bypass cross-origin & binary downloads (F-09)
+  if (url.origin !== self.location.origin) {
+    return;
+  }
+  if (url.searchParams.get('action') === 'download' ||
+      url.pathname.endsWith('.apk')) {
     return;
   }
 

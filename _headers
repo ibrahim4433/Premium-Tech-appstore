@@ -1,0 +1,21 @@
+# Security & caching response headers for Cloudflare Pages (F-04)
+# Note: Ramp Strict-Transport-Security max-age from 300 to 31536000 after verifying HTTPS rollout.
+# Omit 'preload' because linkpc.net is a shared DDNS domain not controlled at apex.
+
+/*
+  Strict-Transport-Security: max-age=300; includeSubDomains
+  Content-Security-Policy: default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://cdnjs.cloudflare.com https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com https://cdnjs.cloudflare.com; img-src 'self' data: https://appstore-proxy.iateam.workers.dev; connect-src 'self' https://appstore-proxy.iateam.workers.dev; frame-ancestors 'none'; base-uri 'none'; form-action 'self'; object-src 'none'; upgrade-insecure-requests
+  X-Content-Type-Options: nosniff
+  X-Frame-Options: DENY
+  Referrer-Policy: strict-origin-when-cross-origin
+  Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=()
+  Cross-Origin-Opener-Policy: same-origin-allow-popups
+
+/index.html
+  Cache-Control: public, max-age=300, must-revalidate
+
+/apps.json
+  Cache-Control: public, max-age=300, must-revalidate
+
+/banners.json
+  Cache-Control: public, max-age=300, must-revalidate

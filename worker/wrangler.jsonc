@@ -1,0 +1,36 @@
+{
+  "$schema": "https://developers.cloudflare.com/workers/wrangler/config-schema.json",
+  "name": "appstore-proxy",
+  "main": "index.js",
+  "compatibility_date": "2027-01-01",
+  "observability": {
+    "enabled": true,
+    "logs": {
+      "enabled": true,
+      "head_sampling_rate": 1
+    },
+    "traces": {
+      "enabled": true,
+      "head_sampling_rate": 0.05
+    }
+  },
+  "vars": {
+    "ALLOWED_CHANNEL_ID": "-1001423595432"
+  },
+  "ratelimits": [
+    {
+      "name": "RATE_LIMITER",
+      "namespace_id": "1001",
+      "simple": {
+        "limit": 60,
+        "period": 60
+      }
+    }
+  ]
+  // Secrets (configure via `wrangler secret put <NAME>`, NEVER commit here):
+  // - TELEGRAM_BOT_TOKEN   (required)
+  // - WORKER_INTERNAL_KEY  (recommended: shared with GitHub Actions weekly_banners.yml)
+  // - WORKER_SIGNING_KEY   (optional: enables HMAC ?sig= verification for downloads)
+  // - STREAMER_URL         (optional: private MTProto streamer base URL, proxied server-side only)
+  // - STREAMER_SECRET      (required if STREAMER_URL is set)
+}

@@ -6,28 +6,88 @@ const WORKER_URL = "https://appstore-proxy.iateam.workers.dev"; // The worker UR
 // If empty, downloads route via WORKER_URL, which auto-redirects large files to STREAMER_URL
 const STREAMER_URL = "";
 
+// ==========================================
+// SECURITY & URL SANITIZATION HELPERS (F-01, F-08, F-09)
+// ==========================================
+const BRAND_LOGO_FALLBACK_SVG =
+    "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 96 96'%3E%3Ccircle cx='48' cy='48' r='48' fill='%23005b96'/%3E%3Ctext x='50%25' y='54%25' dominant-baseline='middle' text-anchor='middle' fill='%23ffffff' font-family='system-ui,sans-serif' font-size='38' font-weight='800'%3EPT%3C/text%3E%3C/svg%3E";
+
+function escapeHtml(value) {
+    return String(value ?? '').replace(/[&<>"']/g, (ch) => ({
+        '&': '&amp;',
+        '<': '&lt;',
+        '>': '&gt;',
+        '"': '&quot;',
+        "'": '&#39;'
+    }[ch]));
+}
+
+function isSafeTelegramFileId(id) {
+    return typeof id === 'string' && /^[A-Za-z0-9_-]{10,200}$/.test(id);
+}
+
+function buildTelegramPostUrl(chatId, msgId) {
+    const chatStr = String(chatId || '');
+    const msgStr = String(msgId || '');
+    if (/^-100\d+$/.test(chatStr) && /^\d+$/.test(msgStr)) {
+        return `https://t.me/c/${chatStr.substring(4)}/${msgStr}`;
+    }
+    return 'https://t.me/+ij7-LS669ahhMDFk';
+}
+
+function isSafeExternalUrl(url) {
+    if (typeof url !== 'string' || !url.trim()) return false;
+    const trimmed = url.trim();
+    if (!/^https:\/\//i.test(trimmed)) return false;
+    try {
+        const parsed = new URL(trimmed);
+        return parsed.protocol === 'https:';
+    } catch {
+        return false;
+    }
+}
+
+function safeAssetOrHttpsUrl(ref) {
+    if (typeof ref !== 'string' || !ref.trim()) return '';
+    const trimmed = ref.trim();
+    if (trimmed.startsWith('assets/') && !trimmed.includes('..')) {
+        return trimmed;
+    }
+    if (isSafeExternalUrl(trimmed)) {
+        return trimmed;
+    }
+    return '';
+}
+
+function buildWorkerImageUrl(fileId) {
+    if (!isSafeTelegramFileId(fileId)) return '';
+    return `${WORKER_URL}/?id=${encodeURIComponent(fileId)}&action=image`;
+}
+
 function getDownloadUrl(app) {
     if (!app) return '#';
     const isLarge = app.size > 19.5 * 1024 * 1024;
     const filename = encodeURIComponent(app.file_name || `${app.name || 'app'}.apk`);
-    const chatId = encodeURIComponent(app.chat_id || '-1001423595432');
-    const msgId = encodeURIComponent(app.id || '');
-    const fileId = encodeURIComponent(app.file_id || '');
 
-    if (typeof STREAMER_URL !== 'undefined' && STREAMER_URL) {
+    if (typeof STREAMER_URL !== 'undefined' && STREAMER_URL && isSafeExternalUrl(STREAMER_URL)) {
         const cleanStreamer = STREAMER_URL.replace(/\/+$/, '');
+        const chatId = encodeURIComponent(app.chat_id || '-1001423595432');
+        const msgId = encodeURIComponent(app.id || '');
         return `${cleanStreamer}/download/${chatId}/${msgId}?filename=${filename}`;
     }
 
     if (isLarge) {
-        if (app.chat_id && app.chat_id.startsWith('-100')) {
-            const baseChatId = app.chat_id.substring(4);
-            return `https://t.me/c/${baseChatId}/${app.id}`;
-        }
-        return `https://t.me/+ij7-LS669ahhMDFk`;
+        return buildTelegramPostUrl(app.chat_id, app.id);
     }
 
-    return `${WORKER_URL}/?id=${fileId}&chat_id=${chatId}&msg_id=${msgId}&action=download&filename=${filename}`;
+    if (!isSafeTelegramFileId(app.file_id)) {
+        return buildTelegramPostUrl(app.chat_id, app.id);
+    }
+
+    // Direct small-file Worker download (omit chat_id/msg_id to avoid broken streamer redirect; F-09)
+    const fileId = encodeURIComponent(app.file_id);
+    const sigParam = app.dl_sig ? `&sig=${encodeURIComponent(app.dl_sig)}` : '';
+    return `${WORKER_URL}/?id=${fileId}&action=download&filename=${filename}${sigParam}`;
 }
 
 let storeBanners = [];
@@ -953,6 +1013,16 @@ function setupEventListeners() {
     let searchDebounceTimer = null;
     const searchClear = document.getElementById('search-clear');
 
+    // Local SVG fallback for brand logo (zero third-party image requests; F-08)
+    const brandLogo = document.getElementById('brand-logo-img') || document.querySelector('.brand-logo');
+    if (brandLogo) {
+        brandLogo.addEventListener('error', () => {
+            if (brandLogo.dataset.fallbackApplied) return;
+            brandLogo.dataset.fallbackApplied = '1';
+            brandLogo.src = BRAND_LOGO_FALLBACK_SVG;
+        });
+    }
+
     searchInput.addEventListener('input', (e) => {
         if (searchClear) {
             searchClear.style.display = e.target.value.trim().length > 0 ? 'flex' : 'none';
@@ -1378,7 +1448,7 @@ function setupEventListeners() {
             const botUrl = `https://t.me/IA_Assistantbot?text=${encodeURIComponent(message)}`;
             showToast(currentLanguage === 'ar' ? 'جاري توجيهك إلى بوت تليجرام لإرسال الطلب... 🚀' : 'Opening Telegram Bot to send your request... 🚀', 'info');
             setTimeout(() => {
-                window.open(botUrl, '_blank');
+                window.open(botUrl, '_blank', 'noopener,noreferrer');
             }, 300);
 
             // Reset and close
@@ -1681,7 +1751,9 @@ function renderBanners() {
             if (!action) return;
 
             if (action.type === 'link') {
-                window.open(action.target, '_blank');
+                if (isSafeExternalUrl(action.target)) {
+                    window.open(action.target, '_blank', 'noopener,noreferrer');
+                }
             } else if (action.type === 'open_app') {
                 const cleanStr = (s) => (s || '').replace(/^[:\s\-•⚡🔥🎮📌💎\u200B-\u200D\uFEFF]+/, '').trim().toLowerCase();
                 const targetApp = allApps.find(a =>
@@ -1710,21 +1782,28 @@ function renderBanners() {
                 const badgeStr = (slide.badge && (slide.badge[currentLanguage] || slide.badge.en)) || '';
                 const ctaText = currentLanguage === 'ar' ? 'عرض التفاصيل' : 'Explore';
                 const ctaIcon = currentLanguage === 'ar' ? 'fa-arrow-left' : 'fa-arrow-right';
+                const safeSlideImg = safeAssetOrHttpsUrl(slide.image);
 
                 slideDiv.innerHTML = `
                     <div style="background: linear-gradient(45deg, #024773, #11a6d4); width:100%; height:100%; position:absolute; top:0; left:0; z-index:-2;"></div>
-                    <img src="${slide.image}" onerror="this.style.display='none'" style="position:absolute; top:0; left:0; width:100%; height:100%; object-fit:cover; z-index:-1;" alt="${titleStr}">
+                    ${safeSlideImg ? `<img src="${escapeHtml(safeSlideImg)}" class="banner-bg-img" style="position:absolute; top:0; left:0; width:100%; height:100%; object-fit:cover; z-index:-1;" alt="${escapeHtml(titleStr)}">` : ''}
                     <div class="banner-overlay"></div>
                     <div class="banner-content">
-                        ${badgeStr ? `<div class="banner-badge"><i class="fa-solid fa-sparkles"></i> <span>${badgeStr}</span></div>` : ''}
-                        <h2 class="banner-title">${titleStr}</h2>
-                        <p class="banner-subtitle">${subStr}</p>
+                        ${badgeStr ? `<div class="banner-badge"><i class="fa-solid fa-sparkles"></i> <span>${escapeHtml(badgeStr)}</span></div>` : ''}
+                        <h2 class="banner-title">${escapeHtml(titleStr)}</h2>
+                        <p class="banner-subtitle">${escapeHtml(subStr)}</p>
                         <div class="banner-cta">
-                            <span>${ctaText}</span>
+                            <span>${escapeHtml(ctaText)}</span>
                             <i class="fa-solid ${ctaIcon}"></i>
                         </div>
                     </div>
                 `;
+                const bannerImg = slideDiv.querySelector('.banner-bg-img');
+                if (bannerImg) {
+                    bannerImg.addEventListener('error', () => {
+                        bannerImg.style.display = 'none';
+                    });
+                }
                 div.appendChild(slideDiv);
             });
         }
@@ -2047,17 +2126,21 @@ function renderApps() {
             ? (currentLanguage === 'ar' ? 'جرّب كتابة كلمات بحث أخرى أو تأكد من صحة الحروف' : 'Try searching for different keywords or check spelling')
             : '';
         const resetBtnHTML = isSearch
-            ? `<button type="button" class="empty-reset-btn" onclick="clearSearchFilter();"><i class="fa-solid fa-rotate-left"></i> ${currentLanguage === 'ar' ? 'مسح البحث وعرض الكل' : 'Clear search & show all'}</button>`
+            ? `<button type="button" class="empty-reset-btn"><i class="fa-solid fa-rotate-left"></i> ${escapeHtml(currentLanguage === 'ar' ? 'مسح البحث وعرض الكل' : 'Clear search & show all')}</button>`
             : '';
 
         appsGrid.innerHTML = `
             <div class="apps-empty-state">
                 <div class="empty-state-icon"><i class="fa-solid fa-magnifying-glass"></i></div>
-                <h3 class="empty-state-title">${emptyTitle}</h3>
-                ${emptyDesc ? `<p class="empty-state-desc">${emptyDesc}</p>` : ''}
+                <h3 class="empty-state-title">${escapeHtml(emptyTitle)}</h3>
+                ${emptyDesc ? `<p class="empty-state-desc">${escapeHtml(emptyDesc)}</p>` : ''}
                 ${resetBtnHTML}
             </div>
         `;
+        const resetBtn = appsGrid.querySelector('.empty-reset-btn');
+        if (resetBtn) {
+            resetBtn.addEventListener('click', clearSearchFilter);
+        }
         return;
     }
 
@@ -2215,35 +2298,47 @@ function getAppCategoryVisuals(category, tags = []) {
 }
 
 function renderAppIconFallbackHTML(appName, category, tags = [], extraClasses = '') {
-    const initials = getAppInitials(appName);
+    const initials = escapeHtml(getAppInitials(appName));
     const visuals = getAppCategoryVisuals(category, tags);
-    const safeName = (appName || '').replace(/"/g, '&quot;');
-    return `<div class="card-icon app-icon-fallback ${extraClasses}" style="background: ${visuals.gradient};" title="${safeName}">
+    const safeName = escapeHtml(appName || '');
+    const safeExtra = escapeHtml(extraClasses);
+    return `<div class="card-icon app-icon-fallback ${safeExtra}" style="background: ${visuals.gradient};" title="${safeName}">
         <span class="fallback-monogram">${initials}</span>
         <i class="fa-solid ${visuals.icon} fallback-cat-badge"></i>
     </div>`;
 }
 
+function populateIconFallbackElement(targetEl, appName, category, tags = []) {
+    const initials = getAppInitials(appName);
+    const visuals = getAppCategoryVisuals(category, tags);
+    targetEl.style.background = visuals.gradient;
+    targetEl.title = String(appName || '');
+    targetEl.textContent = '';
+
+    const monogram = document.createElement('span');
+    monogram.className = 'fallback-monogram';
+    monogram.textContent = initials;
+
+    const badgeIcon = document.createElement('i');
+    badgeIcon.className = `fa-solid ${visuals.icon} fallback-cat-badge`;
+
+    targetEl.appendChild(monogram);
+    targetEl.appendChild(badgeIcon);
+}
+
 function handleCardImageError(imgEl, appName, category, tags = []) {
     if (!imgEl || imgEl._handled) return;
     imgEl._handled = true;
-    const initials = getAppInitials(appName);
-    const visuals = getAppCategoryVisuals(category, tags);
     const fallbackDiv = document.createElement('div');
     fallbackDiv.className = imgEl.classList.contains('fav-item-icon') ? 'fav-item-icon app-icon-fallback' : 'card-icon app-icon-fallback';
-    fallbackDiv.style.background = visuals.gradient;
-    fallbackDiv.title = appName;
-    fallbackDiv.innerHTML = `
-        <span class="fallback-monogram">${initials}</span>
-        <i class="fa-solid ${visuals.icon} fallback-cat-badge"></i>
-    `;
+    populateIconFallbackElement(fallbackDiv, appName, category, tags);
     imgEl.replaceWith(fallbackDiv);
 }
 
 function createAppCard(app, isInitial = false) {
     const card = document.createElement('div');
     card.className = 'app-card';
-    card.onclick = () => openAppDetails(app);
+    card.addEventListener('click', () => openAppDetails(app));
 
     const isFav = isFavorite(app.id || app.name);
     const favTitle = isFav
@@ -2251,10 +2346,10 @@ function createAppCard(app, isInitial = false) {
         : (currentLanguage === 'ar' ? 'إضافة للمفضلة' : 'Add to Favorites');
 
     const loadingAttr = isInitial ? 'loading="eager"' : 'loading="lazy"';
-    const safeName = (app.name || '').replace(/'/g, "\\'").replace(/"/g, '&quot;');
-    const safeCat = (app.category || '').replace(/'/g, "\\'");
-    const imgHTML = app.icon_id
-        ? `<img src="${WORKER_URL}/?id=${app.icon_id}&action=image" alt="${safeName}" class="card-icon" ${loadingAttr} decoding="async" onerror="handleCardImageError(this, '${safeName}', '${safeCat}')">`
+    const iconUrl = buildWorkerImageUrl(app.icon_id);
+    const escapedName = escapeHtml(app.name || '');
+    const imgHTML = iconUrl
+        ? `<img src="${escapeHtml(iconUrl)}" alt="${escapedName}" class="card-icon" ${loadingAttr} decoding="async">`
         : renderAppIconFallbackHTML(app.name, app.category, app.tags);
 
     const activeShortDesc = (currentLanguage === 'en' && app._descShort_en) ? app._descShort_en : (app._descShort_ar || app._descShort);
@@ -2262,36 +2357,41 @@ function createAppCard(app, isInitial = false) {
 
     const hasRating = app.rating && app.votes > 0;
     const ratingBadgeHTML = hasRating
-        ? `<span class="card-rating-badge">${app.rating.toFixed(1)} <i class="fa-solid fa-star"></i></span>`
+        ? `<span class="card-rating-badge">${escapeHtml(Number(app.rating).toFixed(1))} <i class="fa-solid fa-star"></i></span>`
         : '';
 
     const isLarge = app.size > 19.5 * 1024 * 1024;
-    let tgLink = `https://t.me/+ij7-LS669ahhMDFk`;
-    if (app.chat_id && app.chat_id.startsWith('-100')) {
-        const baseChatId = app.chat_id.substring(4);
-        tgLink = `https://t.me/c/${baseChatId}/${app.id}`;
-    }
-
-    const downloadLink = isLarge
-        ? tgLink
-        : `${WORKER_URL}/?id=${app.file_id}&action=download&filename=${encodeURIComponent(app.file_name || `${app.name}.apk`)}`;
+    const downloadLink = getDownloadUrl(app);
+    const linkRel = isLarge ? 'noopener noreferrer' : 'noopener';
     const btnIcon = isLarge ? 'fa-paper-plane' : 'fa-download';
-    const btnText = strings[currentLanguage].download;
+    const btnText = escapeHtml(strings[currentLanguage].download);
 
     card.innerHTML = `
-        <button class="card-fav-btn ${isFav ? 'active' : ''}" data-id="${app.id || app.name}" title="${favTitle}" aria-label="Favorite">
+        <button class="card-fav-btn ${isFav ? 'active' : ''}" data-id="${escapeHtml(app.id || app.name)}" title="${escapeHtml(favTitle)}" aria-label="Favorite">
             <i class="${isFav ? 'fa-solid' : 'fa-regular'} fa-heart"></i>
         </button>
         ${ratingBadgeHTML}
         ${imgHTML}
         <div class="card-info">
-            <div class="card-title">${app.name}</div>
-            <div class="card-desc card-category">${categoryText}</div>
+            <div class="card-title">${escapedName}</div>
+            <div class="card-desc card-category">${escapeHtml(categoryText)}</div>
         </div>
-        <a href="${downloadLink}" class="card-install-btn" target="_blank" rel="noopener noreferrer" onclick="event.stopPropagation()">
+        <a href="${escapeHtml(downloadLink)}" class="card-install-btn" target="_blank" rel="${linkRel}">
             <i class="fa-solid ${btnIcon}"></i> ${btnText}
         </a>
     `;
+
+    const cardImg = card.querySelector('img.card-icon');
+    if (cardImg) {
+        cardImg.addEventListener('error', () => {
+            handleCardImageError(cardImg, app.name, app.category, app.tags);
+        });
+    }
+
+    const installBtn = card.querySelector('.card-install-btn');
+    if (installBtn) {
+        installBtn.addEventListener('click', (e) => e.stopPropagation());
+    }
 
     const favBtn = card.querySelector('.card-fav-btn');
     if (favBtn) {
@@ -2311,11 +2411,15 @@ function formatBytes(bytes) {
 }
 
 function getScreenshotUrl(photoRef) {
-    if (!photoRef) return '';
-    if (photoRef.startsWith('assets/') || photoRef.startsWith('/') || photoRef.startsWith('http://') || photoRef.startsWith('https://')) {
-        return photoRef;
+    if (!photoRef || typeof photoRef !== 'string') return '';
+    const trimmed = photoRef.trim();
+    if (trimmed.startsWith('assets/') && !trimmed.includes('..')) {
+        return trimmed;
     }
-    return `${WORKER_URL}/?id=${photoRef}&action=image`;
+    if (isSafeExternalUrl(trimmed)) {
+        return trimmed;
+    }
+    return buildWorkerImageUrl(trimmed);
 }
 
 function parseAppDescription(rawDesc) {
@@ -2452,14 +2556,14 @@ function openAppDetails(app, pushUrl = true) {
                 const hiddenClass = idx >= maxVisible ? ' mod-tag-hidden' : '';
                 tagsHtml += `
                     <span class="mod-pill-tag${hiddenClass}">
-                        <i class="fa-solid fa-gem"></i> ${tagText}
+                        <i class="fa-solid fa-gem"></i> ${escapeHtml(tagText)}
                     </span>
                 `;
             });
 
             if (tagsList.length > maxVisible) {
                 const moreCount = tagsList.length - maxVisible;
-                const moreLabel = strings[currentLanguage].moreTags || (currentLanguage === 'ar' ? 'المزيد' : 'More');
+                const moreLabel = escapeHtml(strings[currentLanguage].moreTags || (currentLanguage === 'ar' ? 'المزيد' : 'More'));
                 tagsHtml += `
                     <button type="button" class="mod-tags-toggle-btn" id="mod-tags-toggle-btn" data-count="${moreCount}" aria-expanded="false">
                         <span class="toggle-text">+${moreCount} ${moreLabel}</span>
@@ -2504,7 +2608,14 @@ function openAppDetails(app, pushUrl = true) {
 
     if (descEl) {
         descEl.classList.add('collapsed');
-        descEl.innerHTML = cleanDesc.replace(/\n/g, '<br>');
+        descEl.textContent = '';
+        const descFrag = document.createDocumentFragment();
+        const descLines = cleanDesc.split('\n');
+        descLines.forEach((line, idx) => {
+            if (idx > 0) descFrag.appendChild(document.createElement('br'));
+            descFrag.appendChild(document.createTextNode(line));
+        });
+        descEl.appendChild(descFrag);
         if (expandText) {
             expandText.textContent = strings[currentLanguage].showMore || (currentLanguage === 'ar' ? 'عرض المزيد' : 'Read more');
         }
@@ -2523,11 +2634,7 @@ function openAppDetails(app, pushUrl = true) {
         });
     }
 
-    let tgLink = `https://t.me/+ij7-LS669ahhMDFk`;
-    if (app.chat_id && app.chat_id.startsWith('-100')) {
-        const baseChatId = app.chat_id.substring(4);
-        tgLink = `https://t.me/c/${baseChatId}/${app.id}`;
-    }
+    const tgLink = buildTelegramPostUrl(app.chat_id, app.id);
 
     // Toggle Telegram Gate Warning Card
     const gateCard = document.getElementById('modal-tg-gate') || document.getElementById('modal-tg-gate-card');
@@ -2582,8 +2689,9 @@ function openAppDetails(app, pushUrl = true) {
 
     if (isLarge) {
         downloadBtn.href = tgLink;
+        downloadBtn.rel = 'noopener noreferrer';
         downloadBtn.className = 'download-btn btn-large main-cta-btn';
-        downloadBtn.innerHTML = `<i class="fa-brands fa-telegram"></i> <span id="download-text">${currentLanguage === 'ar' ? 'تحميل عبر تليجرام' : 'Download via Telegram'} • ${formatBytes(app.size)}</span>`;
+        downloadBtn.innerHTML = `<i class="fa-brands fa-telegram"></i> <span id="download-text">${escapeHtml(currentLanguage === 'ar' ? 'تحميل عبر تليجرام' : 'Download via Telegram')} • ${escapeHtml(formatBytes(app.size))}</span>`;
 
         if (toolsGroup) {
             const channelTool = document.createElement('a');
@@ -2594,14 +2702,15 @@ function openAppDetails(app, pushUrl = true) {
             channelTool.className = 'modal-tool-btn channel-tool-btn';
             channelTool.style.textDecoration = 'none';
             channelTool.title = currentLanguage === 'ar' ? 'القناة الخاصة' : 'Channel';
-            channelTool.innerHTML = `<i class="fa-solid fa-paper-plane"></i> <span>${strings[currentLanguage].channelText || (currentLanguage === 'ar' ? 'القناة الخاصة' : 'Channel')}</span>`;
+            channelTool.innerHTML = `<i class="fa-solid fa-paper-plane"></i> <span>${escapeHtml(strings[currentLanguage].channelText || (currentLanguage === 'ar' ? 'القناة الخاصة' : 'Channel'))}</span>`;
             toolsGroup.appendChild(channelTool);
         }
     } else {
-        const downloadLink = `${WORKER_URL}/?id=${app.file_id}&action=download&filename=${encodeURIComponent(app.file_name || `${app.name}.apk`)}`;
+        const downloadLink = getDownloadUrl(app);
         downloadBtn.href = downloadLink;
+        downloadBtn.rel = 'noopener';
         downloadBtn.className = 'download-btn btn-large main-cta-btn';
-        downloadBtn.innerHTML = `<i class="fa-solid fa-download"></i> <span id="download-text">${currentLanguage === 'ar' ? 'تثبيت مباشر' : 'Direct Download'} • ${formatBytes(app.size)}</span>`;
+        downloadBtn.innerHTML = `<i class="fa-solid fa-download"></i> <span id="download-text">${escapeHtml(currentLanguage === 'ar' ? 'تثبيت مباشر' : 'Direct Download')} • ${escapeHtml(formatBytes(app.size))}</span>`;
     }
 
     // Modal Tools: Favorite & Share Buttons
@@ -2612,34 +2721,23 @@ function openAppDetails(app, pushUrl = true) {
 
     const modalIcon = document.getElementById('modal-icon');
     const modalIconFallback = document.getElementById('modal-icon-fallback');
-    if (app.icon_id) {
-        modalIcon.src = `${WORKER_URL}/?id=${app.icon_id}&action=image`;
+    const modalIconUrl = buildWorkerImageUrl(app.icon_id);
+    if (modalIconUrl) {
+        modalIcon.src = modalIconUrl;
         modalIcon.style.display = 'block';
         if (modalIconFallback) modalIconFallback.style.display = 'none';
         modalIcon.onerror = () => {
             modalIcon.style.display = 'none';
             if (modalIconFallback) {
-                const initials = getAppInitials(app.name);
-                const visuals = getAppCategoryVisuals(app.category, app.tags);
-                modalIconFallback.style.background = visuals.gradient;
                 modalIconFallback.style.display = 'flex';
-                modalIconFallback.innerHTML = `
-                    <span class="fallback-monogram">${initials}</span>
-                    <i class="fa-solid ${visuals.icon} fallback-cat-badge"></i>
-                `;
+                populateIconFallbackElement(modalIconFallback, app.name, app.category, app.tags);
             }
         };
     } else {
         modalIcon.style.display = 'none';
         if (modalIconFallback) {
-            const initials = getAppInitials(app.name);
-            const visuals = getAppCategoryVisuals(app.category, app.tags);
-            modalIconFallback.style.background = visuals.gradient;
             modalIconFallback.style.display = 'flex';
-            modalIconFallback.innerHTML = `
-                <span class="fallback-monogram">${initials}</span>
-                <i class="fa-solid ${visuals.icon} fallback-cat-badge"></i>
-            `;
+            populateIconFallbackElement(modalIconFallback, app.name, app.category, app.tags);
         }
     }
 
@@ -2809,13 +2907,7 @@ function renderModalRatings(app) {
             pollMsgId = parseInt(app.id) + 1;
         }
 
-        let pollTgLink = 'https://t.me/+ij7-LS669ahhMDFk';
-        if (app.chat_id && app.chat_id.startsWith('-100') && pollMsgId) {
-            const baseChatId = app.chat_id.substring(4);
-            pollTgLink = `https://t.me/c/${baseChatId}/${pollMsgId}`;
-        } else if (pollMsgId) {
-            pollTgLink = `https://t.me/c/1423595432/${pollMsgId}`;
-        }
+        const pollTgLink = buildTelegramPostUrl(app.chat_id || '-1001423595432', pollMsgId);
         voteBtn.href = pollTgLink;
     }
 }
@@ -2951,7 +3043,13 @@ function showToast(message, type = 'info', icon = 'fa-info-circle') {
     if (!container) return;
     const toast = document.createElement('div');
     toast.className = `toast-message toast-${type}`;
-    toast.innerHTML = `<i class="fa-solid ${icon}"></i> <span>${message}</span>`;
+    const iconEl = document.createElement('i');
+    iconEl.className = `fa-solid ${icon}`;
+    const textEl = document.createElement('span');
+    textEl.textContent = String(message ?? '');
+    toast.appendChild(iconEl);
+    toast.appendChild(document.createTextNode(' '));
+    toast.appendChild(textEl);
     container.appendChild(toast);
     setTimeout(() => {
         if (toast.parentNode) toast.remove();
@@ -3011,7 +3109,10 @@ function toggleFavorite(app, targetBtn = null) {
     }
 
     // Update all card buttons for this app
-    document.querySelectorAll(`.card-fav-btn[data-id="${appId}"]`).forEach(btn => {
+    const escapedSelectorId = (window.CSS && typeof window.CSS.escape === 'function')
+        ? window.CSS.escape(appId)
+        : appId.replace(/["\\]/g, '\\$&');
+    document.querySelectorAll(`.card-fav-btn[data-id="${escapedSelectorId}"]`).forEach(btn => {
         btn.classList.toggle('active', isAdded);
         btn.title = isAdded
             ? (currentLanguage === 'ar' ? 'إزالة من المفضلة' : 'Remove from Favorites')
@@ -3190,13 +3291,17 @@ function renderFavoritesList() {
         listEl.innerHTML = `
             <div class="fav-empty-state">
                 <i class="fa-solid fa-heart-crack fav-empty-icon"></i>
-                <h3>${strings[currentLanguage].emptyFavorites}</h3>
-                <p>${strings[currentLanguage].emptyFavDesc}</p>
-                <button class="fav-empty-btn" onclick="closeFavoritesModal();">
-                    <i class="fa-solid fa-compass"></i> ${strings[currentLanguage].browseApps}
+                <h3>${escapeHtml(strings[currentLanguage].emptyFavorites)}</h3>
+                <p>${escapeHtml(strings[currentLanguage].emptyFavDesc)}</p>
+                <button class="fav-empty-btn" type="button">
+                    <i class="fa-solid fa-compass"></i> ${escapeHtml(strings[currentLanguage].browseApps)}
                 </button>
             </div>
         `;
+        const emptyBtn = listEl.querySelector('.fav-empty-btn');
+        if (emptyBtn) {
+            emptyBtn.addEventListener('click', closeFavoritesModal);
+        }
         return;
     }
 
@@ -3207,51 +3312,65 @@ function renderFavoritesList() {
         const app = allApps.find(a => String(a.id) === String(id) || a.name === id);
         if (!app) return;
 
+        const isLarge = app.size > 19.5 * 1024 * 1024;
         const downloadLink = getDownloadUrl(app);
+        const linkRel = isLarge ? 'noopener noreferrer' : 'noopener';
 
         const card = document.createElement('div');
         card.className = 'fav-item-card';
 
-        const safeFavName = (app.name || '').replace(/'/g, "\\'").replace(/"/g, '&quot;');
-        const safeFavCat = (app.category || '').replace(/'/g, "\\'");
-        const imgHTML = app.icon_id
-            ? `<img src="${WORKER_URL}/?id=${app.icon_id}&action=image" alt="${safeFavName}" class="fav-item-icon" loading="lazy" onerror="handleCardImageError(this, '${safeFavName}', '${safeFavCat}')">`
+        const escapedFavName = escapeHtml(app.name || '');
+        const favIconUrl = buildWorkerImageUrl(app.icon_id);
+        const imgHTML = favIconUrl
+            ? `<img src="${escapeHtml(favIconUrl)}" alt="${escapedFavName}" class="fav-item-icon" loading="lazy">`
             : renderAppIconFallbackHTML(app.name, app.category, app.tags, 'fav-item-icon');
 
-        const badgeType = `<span class="status-badge badge-type" style="padding:0.15rem 0.5rem;font-size:0.72rem;"><i class="fa-solid ${app.category === 'Games' ? 'fa-gamepad' : 'fa-mobile-screen'}"></i> ${app.category === 'Games' ? strings[currentLanguage].categoryGame : strings[currentLanguage].categoryApp}</span>`;
-        const badgeSize = `<span class="status-badge badge-size" style="padding:0.15rem 0.5rem;font-size:0.72rem;"><i class="fa-solid fa-hard-drive"></i> ${formatBytes(app.size)}</span>`;
+        const badgeType = `<span class="status-badge badge-type" style="padding:0.15rem 0.5rem;font-size:0.72rem;"><i class="fa-solid ${app.category === 'Games' ? 'fa-gamepad' : 'fa-mobile-screen'}"></i> ${escapeHtml(app.category === 'Games' ? strings[currentLanguage].categoryGame : strings[currentLanguage].categoryApp)}</span>`;
+        const badgeSize = `<span class="status-badge badge-size" style="padding:0.15rem 0.5rem;font-size:0.72rem;"><i class="fa-solid fa-hard-drive"></i> ${escapeHtml(formatBytes(app.size))}</span>`;
 
         card.innerHTML = `
             ${imgHTML}
             <div class="fav-item-info">
-                <div class="fav-item-title">${app.name}</div>
+                <div class="fav-item-title">${escapedFavName}</div>
                 <div class="fav-item-meta">
                     ${badgeType}
                     ${badgeSize}
                 </div>
             </div>
             <div class="fav-item-actions">
-                <a href="${downloadLink}" class="card-install-btn" target="_blank" rel="noopener noreferrer" style="width:auto;padding:0.4rem 0.8rem;font-size:0.8rem;" onclick="event.stopPropagation();">
-                    <i class="fa-solid ${app.size > 19.5 * 1024 * 1024 ? 'fa-paper-plane' : 'fa-download'}"></i>
+                <a href="${escapeHtml(downloadLink)}" class="card-install-btn" target="_blank" rel="${linkRel}" style="width:auto;padding:0.4rem 0.8rem;font-size:0.8rem;">
+                    <i class="fa-solid ${isLarge ? 'fa-paper-plane' : 'fa-download'}"></i>
                 </a>
-                <button class="fav-del-btn" title="${currentLanguage === 'ar' ? 'حذف من المفضلة' : 'Remove'}">
+                <button class="fav-del-btn" type="button" title="${escapeHtml(currentLanguage === 'ar' ? 'حذف من المفضلة' : 'Remove')}">
                     <i class="fa-solid fa-trash-can"></i>
                 </button>
             </div>
         `;
 
-        const delBtn = card.querySelector('.fav-del-btn');
-        if (delBtn) {
-            delBtn.onclick = (e) => {
-                e.stopPropagation();
-                toggleFavorite(app);
-            };
+        const favImg = card.querySelector('img.fav-item-icon');
+        if (favImg) {
+            favImg.addEventListener('error', () => {
+                handleCardImageError(favImg, app.name, app.category, app.tags);
+            });
         }
 
-        card.onclick = () => {
+        const favInstallBtn = card.querySelector('.card-install-btn');
+        if (favInstallBtn) {
+            favInstallBtn.addEventListener('click', (e) => e.stopPropagation());
+        }
+
+        const delBtn = card.querySelector('.fav-del-btn');
+        if (delBtn) {
+            delBtn.addEventListener('click', (e) => {
+                e.stopPropagation();
+                toggleFavorite(app);
+            });
+        }
+
+        card.addEventListener('click', () => {
             closeFavoritesModal();
             openAppDetails(app);
-        };
+        });
 
         fragment.appendChild(card);
     });

@@ -1,9 +1,16 @@
 import os
+import sys
 import json
 import re
 import asyncio
 from telethon import TelegramClient
 from telethon.tl.types import MessageMediaPhoto, PeerChannel, ChannelParticipantsAdmins
+
+SCRIPTS_DIR = os.path.dirname(os.path.abspath(__file__))
+if SCRIPTS_DIR not in sys.path:
+    sys.path.insert(0, SCRIPTS_DIR)
+
+from sanitizer import get_telegram_api_credentials
 
 try:
     from PIL import Image
@@ -11,12 +18,9 @@ try:
 except ImportError:
     HAS_PIL = False
 
-API_ID = 0  # redacted
-API_HASH = 'REDACTED_API_HASH'
-
 # Target group details
-GROUP_CHAT_ID = -1002471318704
-GROUP_LINK = 'https://t.me/+xl6Nl7FDCrQyOGU0'
+GROUP_CHAT_ID = int(os.environ.get('TELEGRAM_GROUP_ID', '-1002471318704'))
+GROUP_LINK = os.environ.get('TELEGRAM_GROUP_LINK', 'https://t.me/+xl6Nl7FDCrQyOGU0')
 APPS_FILE = 'apps.json'
 SCREENSHOTS_DIR = os.path.join('assets', 'screenshots')
 
@@ -103,15 +107,16 @@ async def main():
     apps_by_filename = {re.sub(r'\s+', ' ', a['file_name']).strip().lower(): a for a in apps if 'file_name' in a and a['file_name']}
     apps_by_name = {re.sub(r'\s+', ' ', a['name']).strip().lower(): a for a in apps if 'name' in a and a['name']}
 
+    api_id, api_hash = get_telegram_api_credentials()
     string_session = os.environ.get('TELEGRAM_STRING_SESSION')
     if string_session:
         from telethon.sessions import StringSession
         print("Logging into Telegram via StringSession...")
-        client = TelegramClient(StringSession(string_session), API_ID, API_HASH)
+        client = TelegramClient(StringSession(string_session), api_id, api_hash)
         await client.start()
     else:
         print("Logging into Telegram via local user_session...")
-        client = TelegramClient('user_session', API_ID, API_HASH)
+        client = TelegramClient('user_session', api_id, api_hash)
         await client.start()
 
     print(f"Resolving group entity (ID: {GROUP_CHAT_ID})...")
@@ -169,8 +174,6 @@ async def main():
         elif isinstance(getattr(msg, 'from_id', None), PeerChannel):
             is_admin = True
         elif getattr(msg, 'sender_id', None) in admin_ids:
-            is_admin = True
-        elif not admin_ids:
             is_admin = True
 
         if not is_admin:

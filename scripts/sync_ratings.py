@@ -4,9 +4,12 @@ import json
 import asyncio
 import re
 
-# Telethon credentials
-API_ID = 0  # redacted
-API_HASH = 'REDACTED_API_HASH'
+SCRIPTS_DIR = os.path.dirname(os.path.abspath(__file__))
+if SCRIPTS_DIR not in sys.path:
+    sys.path.insert(0, SCRIPTS_DIR)
+
+from sanitizer import get_telegram_api_credentials
+
 CHANNEL_USERNAME = int(os.environ.get('TELEGRAM_CHANNEL_ID', '-1001423595432'))
 APPS_FILE = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), 'apps.json')
 
@@ -150,8 +153,9 @@ async def main():
     from telethon.tl.types import MessageMediaPoll
     from telethon.tl.functions.messages import SendVoteRequest
 
+    api_id, api_hash = get_telegram_api_credentials()
     print("Connecting to Telegram MTProto via StringSession...")
-    client = TelegramClient(StringSession(string_session), API_ID, API_HASH)
+    client = TelegramClient(StringSession(string_session), api_id, api_hash)
     await client.start()
 
     try:

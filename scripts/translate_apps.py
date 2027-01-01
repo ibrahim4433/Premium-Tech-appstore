@@ -15,6 +15,12 @@ import urllib.parse
 import urllib.error
 from concurrent.futures import ThreadPoolExecutor, as_completed
 
+SCRIPTS_DIR = os.path.dirname(os.path.abspath(__file__))
+if SCRIPTS_DIR not in sys.path:
+    sys.path.insert(0, SCRIPTS_DIR)
+
+from sanitizer import redact_credentials
+
 APPS_FILE = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), 'apps.json')
 
 USER_AGENTS = [
@@ -72,7 +78,7 @@ def translate_mymemory(text, source_lang='ar', target_lang='en', timeout=15):
             'q': p[:500],
             'langpair': f'{source_lang}|{target_lang}'
         })
-        req = urllib.request.Request(url, headers={'User-Agent': USER_AGENT})
+        req = urllib.request.Request(url, headers={'User-Agent': random.choice(USER_AGENTS)})
         with urllib.request.urlopen(req, timeout=timeout) as resp:
             data = json.loads(resp.read().decode('utf-8'))
             translated_paras.append(data.get('responseData', {}).get('translatedText', p))
@@ -118,13 +124,14 @@ def translate_app_item(app):
 
     # Needs translation if desc_en is missing/empty, but desc exists
     if desc and not desc_en:
-        if not has_arabic(desc):
-            app['description_en'] = desc
+        clean_desc = redact_credentials(desc)
+        if not has_arabic(clean_desc):
+            app['description_en'] = clean_desc
             return True
         time.sleep(random.uniform(0.05, 0.15))
-        translated = translate_text(desc, 'ar', 'en')
+        translated = translate_text(clean_desc, 'ar', 'en')
         if translated:
-            app['description_en'] = translated
+            app['description_en'] = redact_credentials(translated)
             return True
     return False
 
