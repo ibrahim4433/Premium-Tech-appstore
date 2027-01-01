@@ -1,0 +1,23 @@
+title = "Premium-Tech AppStore Gitleaks Configuration"
+
+[extend]
+useDefault = true
+
+[[rules]]
+id = "telegram-api-hash-hardcoded"
+description = "Hardcoded Telegram MTProto API_HASH literal"
+regex = '''API_HASH\s*=\s*['"][0-9a-fA-F]{32}['"]'''
+tags = ["secret", "telegram"]
+
+[[rules]]
+id = "iptv-xtream-m3u-credentials"
+description = "Plaintext IPTV/Xtream M3U URL with embedded username/password"
+regex = '''https?://[^\s'"]*get\.php\?[^\s'"]*(?:username|password)=[^\s'"]+'''
+tags = ["credential", "iptv"]
+
+[[rules]]
+id = "plaintext-credential-kv-in-catalog"
+description = "Plaintext username/password line in apps.json or index.html"
+regex = '''(?i)(?:username|password)\s*[:=]\s*(?!\[redacted\])[A-Za-z0-9_.-]{2,}'''
+path = '''^(?:apps\.json|index\.html)$'''
+tags = ["credential", "catalog"]

@@ -1,0 +1,497 @@
+[
+  {
+    "id": "hall_of_fame_apps",
+    "action": {
+      "type": "open_app",
+      "appName": ": Snaptube",
+      "appId": "20176"
+    },
+    "slides": [
+      {
+        "image": "assets/banners/generated/alltime_app_1.jpg",
+        "badge": {
+          "ar": "🏆 أسطورة التطبيقات #1",
+          "en": "ALL-TIME APP #1"
+        },
+        "title": {
+          "ar": "Snaptube",
+          "en": "Snaptube"
+        },
+        "subtitle": {
+          "ar": "التقييم الأعلى في تاريخ المنصة ★ 5.0 (21 صوت)",
+          "en": "Highest-rated app in store history ★ 5.0 (21 votes)"
+        },
+        "action": {
+          "type": "open_app",
+          "appName": ": Snaptube",
+          "appId": "20176"
+        }
+      },
+      {
+        "image": "assets/banners/generated/alltime_app_2.jpg",
+        "badge": {
+          "ar": "🏆 أسطورة التطبيقات #2",
+          "en": "ALL-TIME APP #2"
+        },
+        "title": {
+          "ar": "Oxford Dictionary & Thesaurus",
+          "en": "Oxford Dictionary & Thesaurus"
+        },
+        "subtitle": {
+          "ar": "التقييم الأعلى في تاريخ المنصة ★ 5.0 (15 صوت)",
+          "en": "Highest-rated app in store history ★ 5.0 (15 votes)"
+        },
+        "action": {
+          "type": "open_app",
+          "appName": "Oxford Dictionary & Thesaurus",
+          "appId": "30774"
+        }
+      },
+      {
+        "image": "assets/banners/generated/alltime_app_3.jpg",
+        "badge": {
+          "ar": "🏆 أسطورة التطبيقات #3",
+          "en": "ALL-TIME APP #3"
+        },
+        "title": {
+          "ar": "Battery Guru",
+          "en": "Battery Guru"
+        },
+        "subtitle": {
+          "ar": "التقييم الأعلى في تاريخ المنصة ★ 4.9 (16 صوت)",
+          "en": "Highest-rated app in store history ★ 4.9 (16 votes)"
+        },
+        "action": {
+          "type": "open_app",
+          "appName": "Battery Guru",
+          "appId": "30745"
+        }
+      }
+    ]
+  },
+  {
+    "id": "hall_of_fame_games",
+    "action": {
+      "type": "open_app",
+      "appName": "ممتعة ومليئة بالتحديات، اختبر قدرات الجني واستمتع بالتخمين",
+      "appId": "30799"
+    },
+    "slides": [
+      {
+        "image": "assets/banners/generated/alltime_game_1.jpg",
+        "badge": {
+          "ar": "🎮 صدارة الألعاب #1",
+          "en": "TOP RATED GAME #1"
+        },
+        "title": {
+          "ar": "ممتعة ومليئة بالتحديات، اختبر قدرات الجني واستمتع بالتخمين",
+          "en": "ممتعة ومليئة بالتحديات، اختبر قدرات الجني واستمتع بالتخمين"
+        },
+        "subtitle": {
+          "ar": "تجربة ألعاب أسطورية بتقييم ★ 4.8 (8 صوت)",
+          "en": "Undisputed peak gaming score ★ 4.8 (8 votes)"
+        },
+        "action": {
+          "type": "open_app",
+          "appName": "ممتعة ومليئة بالتحديات، اختبر قدرات الجني واستمتع بالتخمين",
+          "appId": "30799"
+        }
+      },
+      {
+        "image": "assets/banners/generated/alltime_game_2.jpg",
+        "badge": {
+          "ar": "🎮 صدارة الألعاب #2",
+          "en": "TOP RATED GAME #2"
+        },
+        "title": {
+          "ar": "Video Game",
+          "en": "Video Game"
+        },
+        "subtitle": {
+          "ar": "تجربة ألعاب أسطورية بتقييم ★ 4.7 (3 صوت)",
+          "en": "Undisputed peak gaming score ★ 4.7 (3 votes)"
+        },
+        "action": {
+          "type": "open_app",
+          "appName": "Video Game",
+          "appId": "29721"
+        }
+      },
+      {
+        "image": "assets/banners/generated/alltime_game_3.jpg",
+        "badge": {
+          "ar": "🎮 صدارة الألعاب #3",
+          "en": "TOP RATED GAME #3"
+        },
+        "title": {
+          "ar": "Gamedeck",
+          "en": "Gamedeck"
+        },
+        "subtitle": {
+          "ar": "تجربة ألعاب أسطورية بتقييم ★ 4.6 (5 صوت)",
+          "en": "Undisputed peak gaming score ★ 4.6 (5 votes)"
+        },
+        "action": {
+          "type": "open_app",
+          "appName": "Gamedeck",
+          "appId": "29839"
+        }
+      }
+    ]
+  },
+  {
+    "id": "weekly_spotlight",
+    "action": {
+      "type": "open_app",
+      "appName": "Alarmy",
+      "appId": "30834"
+    },
+    "slides": [
+      {
+        "image": "assets/banners/generated/weekly_app_1.jpg",
+        "badge": {
+          "ar": "⚡ اختيار هذا الأسبوع",
+          "en": "APP OF THE WEEK"
+        },
+        "title": {
+          "ar": "Alarmy",
+          "en": "Alarmy"
+        },
+        "subtitle": {
+          "ar": "الأكثر تميزاً في تصويت المشتركين ★ 4.7 (6 صوت)",
+          "en": "Trending community drop this week ★ 4.7 (6 votes)"
+        },
+        "action": {
+          "type": "open_app",
+          "appName": "Alarmy",
+          "appId": "30834"
+        }
+      },
+      {
+        "image": "assets/banners/generated/weekly_app_2.jpg",
+        "badge": {
+          "ar": "⚡ اختيار هذا الأسبوع",
+          "en": "APP OF THE WEEK"
+        },
+        "title": {
+          "ar": "Picsart",
+          "en": "Picsart"
+        },
+        "subtitle": {
+          "ar": "الأكثر تميزاً في تصويت المشتركين ★ 4.6 (9 صوت)",
+          "en": "Trending community drop this week ★ 4.6 (9 votes)"
+        },
+        "action": {
+          "type": "open_app",
+          "appName": "Picsart",
+          "appId": "30831"
+        }
+      },
+      {
+        "image": "assets/banners/generated/weekly_game_1.jpg",
+        "badge": {
+          "ar": "🚀 لعبة الأسبوع الجديدة",
+          "en": "GAME OF THE WEEK"
+        },
+        "title": {
+          "ar": "ممتعة ومليئة بالتحديات، اختبر قدرات الجني واستمتع بالتخمين",
+          "en": "ممتعة ومليئة بالتحديات، اختبر قدرات الجني واستمتع بالتخمين"
+        },
+        "subtitle": {
+          "ar": "أقوى لعبة أضيفت حديثاً بتقييم ★ 4.8 (8 صوت)",
+          "en": "Fresh game drop with top rating ★ 4.8 (8 votes)"
+        },
+        "action": {
+          "type": "open_app",
+          "appName": "ممتعة ومليئة بالتحديات، اختبر قدرات الجني واستمتع بالتخمين",
+          "appId": "30799"
+        }
+      }
+    ]
+  },
+  {
+    "id": "vpn_security",
+    "action": {
+      "type": "open_app",
+      "appName": "Psiphon VPN",
+      "appId": "30702"
+    },
+    "slides": [
+      {
+        "image": "assets/banners/generated/vpn_app_1.jpg",
+        "badge": {
+          "ar": "🛡️ حماية وشبكات VPN",
+          "en": "SECURITY & VPN"
+        },
+        "title": {
+          "ar": "Psiphon VPN",
+          "en": "Psiphon VPN"
+        },
+        "subtitle": {
+          "ar": "فك الحجب وتأمين التصفح بسرعة فائقة ★ 4.6 (10 صوت)",
+          "en": "Fast proxy & privacy shield ★ 4.6 (10 votes)"
+        },
+        "action": {
+          "type": "open_app",
+          "appName": "Psiphon VPN",
+          "appId": "30702"
+        }
+      },
+      {
+        "image": "assets/banners/generated/vpn_app_2.jpg",
+        "badge": {
+          "ar": "🛡️ حماية وشبكات VPN",
+          "en": "SECURITY & VPN"
+        },
+        "title": {
+          "ar": "MinaProNet VPN",
+          "en": "MinaProNet VPN"
+        },
+        "subtitle": {
+          "ar": "فك الحجب وتأمين التصفح بسرعة فائقة ★ 4.6 (9 صوت)",
+          "en": "Fast proxy & privacy shield ★ 4.6 (9 votes)"
+        },
+        "action": {
+          "type": "open_app",
+          "appName": "MinaProNet VPN",
+          "appId": "30696"
+        }
+      }
+    ]
+  },
+  {
+    "id": "cinema_media",
+    "action": {
+      "type": "open_app",
+      "appName": "Battery Guru",
+      "appId": "30745"
+    },
+    "slides": [
+      {
+        "image": "assets/banners/generated/media_app_1.jpg",
+        "badge": {
+          "ar": "🎬 سينما ومشاهدة وموسيقى",
+          "en": "CINEMA & MEDIA"
+        },
+        "title": {
+          "ar": "Battery Guru",
+          "en": "Battery Guru"
+        },
+        "subtitle": {
+          "ar": "مشاهدة بدون إعلانات وبأعلى جودة ★ 4.9 (16 صوت)",
+          "en": "Ad-free cinema & high-res streaming ★ 4.9 (16 votes)"
+        },
+        "action": {
+          "type": "open_app",
+          "appName": "Battery Guru",
+          "appId": "30745"
+        }
+      },
+      {
+        "image": "assets/banners/generated/media_app_2.jpg",
+        "badge": {
+          "ar": "🎬 سينما ومشاهدة وموسيقى",
+          "en": "CINEMA & MEDIA"
+        },
+        "title": {
+          "ar": "iLovePDF",
+          "en": "iLovePDF"
+        },
+        "subtitle": {
+          "ar": "مشاهدة بدون إعلانات وبأعلى جودة ★ 5.0 (6 صوت)",
+          "en": "Ad-free cinema & high-res streaming ★ 5.0 (6 votes)"
+        },
+        "action": {
+          "type": "open_app",
+          "appName": "iLovePDF",
+          "appId": "29535"
+        }
+      }
+    ]
+  },
+  {
+    "id": "ai_smart_bots",
+    "action": {
+      "type": "open_app",
+      "appName": ": AIstats: Soccer Stats & Scores",
+      "appId": "23458"
+    },
+    "slides": [
+      {
+        "image": "assets/banners/generated/ai_app_1.jpg",
+        "badge": {
+          "ar": "🤖 ذكاء اصطناعي ومساعدات",
+          "en": "SMART AI & BOTS"
+        },
+        "title": {
+          "ar": "AIstats: Soccer Stats & Scores",
+          "en": "AIstats: Soccer Stats & Scores"
+        },
+        "subtitle": {
+          "ar": "مساعدات ذكية وتوليد فوري بتقييم ★ 4.9 (12 صوت)",
+          "en": "Generative intelligence & chatbots ★ 4.9 (12 votes)"
+        },
+        "action": {
+          "type": "open_app",
+          "appName": ": AIstats: Soccer Stats & Scores",
+          "appId": "23458"
+        }
+      },
+      {
+        "image": "assets/banners/generated/ai_app_2.jpg",
+        "badge": {
+          "ar": "🤖 ذكاء اصطناعي ومساعدات",
+          "en": "SMART AI & BOTS"
+        },
+        "title": {
+          "ar": "AI Chat : Chatbot & Assistant",
+          "en": "AI Chat : Chatbot & Assistant"
+        },
+        "subtitle": {
+          "ar": "مساعدات ذكية وتوليد فوري بتقييم ★ 4.9 (10 صوت)",
+          "en": "Generative intelligence & chatbots ★ 4.9 (10 votes)"
+        },
+        "action": {
+          "type": "open_app",
+          "appName": "AI Chat : Chatbot & Assistant",
+          "appId": "28698"
+        }
+      }
+    ]
+  },
+  {
+    "id": "tools_utilities",
+    "action": {
+      "type": "open_app",
+      "appName": ": Snaptube",
+      "appId": "20176"
+    },
+    "slides": [
+      {
+        "image": "assets/banners/generated/tool_app_1.jpg",
+        "badge": {
+          "ar": "🛠️ أدوات وأدوات مساعدة",
+          "en": "TOOLS & UTILITIES"
+        },
+        "title": {
+          "ar": "Snaptube",
+          "en": "Snaptube"
+        },
+        "subtitle": {
+          "ar": "أدوات احترافية لتحسين وإدارة هاتفك ★ 5.0 (21 صوت)",
+          "en": "System optimization & pro utilities ★ 5.0 (21 votes)"
+        },
+        "action": {
+          "type": "open_app",
+          "appName": ": Snaptube",
+          "appId": "20176"
+        }
+      },
+      {
+        "image": "assets/banners/generated/tool_app_2.jpg",
+        "badge": {
+          "ar": "🛠️ أدوات وأدوات مساعدة",
+          "en": "TOOLS & UTILITIES"
+        },
+        "title": {
+          "ar": "GitHub",
+          "en": "GitHub"
+        },
+        "subtitle": {
+          "ar": "أدوات احترافية لتحسين وإدارة هاتفك ★ 4.9 (14 صوت)",
+          "en": "System optimization & pro utilities ★ 4.9 (14 votes)"
+        },
+        "action": {
+          "type": "open_app",
+          "appName": ": GitHub",
+          "appId": "20173"
+        }
+      }
+    ]
+  },
+  {
+    "id": "ecosystem_guide",
+    "action": {
+      "type": "scroll",
+      "target": "#categories-view"
+    },
+    "slides": [
+      {
+        "image": "assets/banners/generated/guide_features.jpg",
+        "badge": {
+          "ar": "💎 مزايا المنصة الحصرية",
+          "en": "STORE FEATURES"
+        },
+        "title": {
+          "ar": "سرعة، أمان، وبدون إعلانات",
+          "en": "Speed, Security & Zero Ads"
+        },
+        "subtitle": {
+          "ar": "تحميل فوري عبر سيرفرات تليجرام، وتطبيق PWA يعمل بدون إنترنت",
+          "en": "Direct Telegram CDN streaming & offline PWA support"
+        },
+        "action": {
+          "type": "scroll",
+          "target": "#categories-view"
+        }
+      },
+      {
+        "image": "assets/banners/generated/guide_telegram.jpg",
+        "badge": {
+          "ar": "📢 المجتمع الرسمي",
+          "en": "TELEGRAM COMMUNITY"
+        },
+        "title": {
+          "ar": "قناة Premium Techs الرسمية",
+          "en": "Official Telegram Channel"
+        },
+        "subtitle": {
+          "ar": "تحديثات يومية حصرية، وتصويت مباشر لاختيار النسخ القادمة",
+          "en": "Daily exclusive updates, requests, and poll voting"
+        },
+        "action": {
+          "type": "link",
+          "target": "https://t.me/+ij7-LS669ahhMDFk"
+        }
+      },
+      {
+        "image": "assets/banners/generated/guide_github.jpg",
+        "badge": {
+          "ar": "💻 كود مفتوح المصدر",
+          "en": "100% OPEN SOURCE"
+        },
+        "title": {
+          "ar": "مشروع مفتوح على GitHub",
+          "en": "Open Source on GitHub"
+        },
+        "subtitle": {
+          "ar": "تصفح الكود، أبلغ عن أفكارك، أو ضع نجمة ⭐ لدعم المشروع",
+          "en": "Inspect code, submit issues, or leave a star ⭐"
+        },
+        "action": {
+          "type": "link",
+          "target": "https://github.com/ibrahim432/Premium-Tech-appstore"
+        }
+      },
+      {
+        "image": "assets/banners/generated/guide_coffee.jpg",
+        "badge": {
+          "ar": "☕ دعم المطورين",
+          "en": "BUY ME A COFFEE"
+        },
+        "title": {
+          "ar": "ادعم استمرار وتطوير المتجر",
+          "en": "Support Store Development"
+        },
+        "subtitle": {
+          "ar": "مساهمتك الرمزية تساعدنا في تغطية الخوادم وإبقاء المتجر مجانياً",
+          "en": "Your support keeps the platform free, fast, and ad-free"
+        },
+        "action": {
+          "type": "link",
+          "target": "https://t.me/IA_Ibr"
+        }
+      }
+    ]
+  }
+]
